@@ -18,14 +18,13 @@ body{
   line-height:1.55; font-size:15px;
 }
 .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 18px 120px}
-.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:calc((100vw - 720px)/2 + 10px);max-width:560px;opacity:.8;pointer-events:none;user-select:none;transition:opacity .4s}
-.bg-player.left{left:0}
-.bg-player.right{right:0}
+.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:calc((100vw - 720px)/2 - 10px);max-width:520px;opacity:.8;pointer-events:none;user-select:none;transition:opacity .4s}
+.bg-player.left{left:10px}
+.bg-player.right{right:10px}
 .bg-player .bp-img{width:100%;height:auto;display:block;border-radius:0;filter:grayscale(.1) brightness(1.32) contrast(1.02);box-shadow:0 0 26px rgba(0,0,0,.4);
   -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 74%, rgba(0,0,0,.2) 100%);
   mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 74%, rgba(0,0,0,.2) 100%);}
-.bg-player.left .bp-img{border-radius:0 18px 18px 0}
-.bg-player.right .bp-img{border-radius:18px 0 0 18px}
+.bg-player .bp-img{border-radius:18px}
 .bg-player .bp-name{text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;margin-top:8px;color:#f2f3f5;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .bg-player .bp-en{text-align:center;font-size:10px;letter-spacing:1.5px;color:#b6bcc6;margin-top:1px}
 @media(max-width:1060px){.bg-player{display:none}}
@@ -183,10 +182,9 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
       <div class="field"><label>常打球局</label>
         <select id="f_scene">
           <option value="随便玩玩">随便玩玩</option>
-          <option value="小区级">小区级</option>
           <option value="班级比赛" selected>班级比赛</option>
-          <option value="班级詹姆斯">班级詹姆斯</option>
           <option value="学院院队">学院院队</option>
+          <option value="NBA 超巨">NBA 超巨</option>
         </select>
       </div>
       <div class="field"><label>身高（cm）</label><input id="f_height" type="number" min="100" max="250" placeholder="如 178"></div>
