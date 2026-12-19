@@ -940,10 +940,10 @@ const DESC_LONG = {
 const RANK_W = [1, 0.6, 0.35];
 /* 画像题权重：核心打法题高、参考性/娱乐性习惯低（索引对应 PROFILES 0..24） */
 const PROFILE_W = [
-  /* 核心职能行为（区分角色的关键，类 AST% / USG% / 3P% 特征） */
-  0.10, 0.09, 0.08, 0.08, 0.06, 0.08, 0.05, 0.04, 0.04, 0.02,
-  0.04, 0.03, 0.08, 0.03, 0.015, 0.03, 0.03, 0.00, 0.02, 0.10,
-  0.06, 0.06, 0.045, 0.045, 0.05
+  /* 温和分层（AHP 思路，但压在 0.5–1.2）：核心职能行为略高，参考性习惯略低 */
+  1.2, 1.2, 1.15, 1.1, 1.05, 1.15, 1.0, 0.95, 0.95, 0.8,
+  0.95, 0.9, 1.15, 0.95, 0.75, 0.8, 0.9, 0.5, 0.8, 1.2,
+  1.05, 1.05, 1.0, 1.0, 1.0
 ];
 const POS_MAP = {
   'size-guard':['控球后卫','得分后卫','锋卫摇摆'],
@@ -1040,7 +1040,7 @@ function archetypeFits(archetypes, side, dims){
     const stylePct = stylePctOf(new Set(a.keys), side);
     const levelPct = Object.entries(a.need).reduce((s,[k,w])=> s + (dim[k] || 0) * w, 0);
     const posPct = sizePosPct(a);
-    const fit = Math.round(0.55 * stylePct + 0.35 * levelPct + 0.10 * posPct);
+    const fit = Math.round(0.50 * stylePct + 0.40 * levelPct + 0.10 * posPct);
     return { ...a, stylePct, levelPct, posPct, fit };
   }).sort((x,y)=> y.fit - x.fit);
 }
@@ -1841,7 +1841,7 @@ async function generateReport(){
     <div class="box" style="margin-bottom:12px">
       <h3>🧩 防守角色契合度 Top 3</h3>
       ${defBars}
-      <p style="color:var(--mut);font-size:12px;margin-top:8px">契合度 = 打球习惯 55% + 当前水平 35% + 身材定位 10%（多选题按第 1 / 2 / 3 选择加权）。攻防角色分类参考现代无位置篮球职能研究（ESPN 球探 13 型 / EuroLeague 攻防角色聚类 / NBA 2015–25 角色聚类），结果为启发式估算。</p>
+      <p style="color:var(--mut);font-size:12px;margin-top:8px">契合度 = 打球习惯 50% + 当前水平 40% + 身材定位 10%（多选题按第 1 / 2 / 3 选择加权）。攻防角色分类参考现代无位置篮球职能研究（ESPN 球探 13 型 / EuroLeague 攻防角色聚类 / NBA 2015–25 角色聚类），结果为启发式估算。</p>
     </div>
     <div class="radars3">
       <div class="radar-card"><h4>进攻雷达</h4><div class="radar-wrap"><canvas id="radarO"></canvas></div></div>
