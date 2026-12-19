@@ -17,7 +17,15 @@ body{
   font-family:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
   line-height:1.55; font-size:15px;
 }
-.wrap{max-width:820px;margin:0 auto;padding:32px 18px 120px}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 18px 120px}
+.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:196px;opacity:.16;pointer-events:none;user-select:none;transition:opacity .4s}
+.bg-player.left{left:26px}
+.bg-player.right{right:26px}
+.bg-player svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 18px rgba(0,0,0,.35))}
+.bg-player .bp-name{text-align:center;font-size:15px;font-weight:800;letter-spacing:2px;margin-top:2px;color:var(--txt)}
+.bg-player .bp-en{text-align:center;font-size:10px;letter-spacing:1.5px;color:var(--mut);margin-top:1px}
+@media(max-width:1180px){.bg-player{width:140px;opacity:.12}}
+@media(max-width:1020px){.bg-player{display:none}}
 header{margin-bottom:22px}
 header h1{margin:0 0 8px;font-size:28px;letter-spacing:.5px}
 header p{margin:0 0 4px;color:var(--mut);font-size:14px}
@@ -149,6 +157,8 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 </style>
 </head>
 <body>
+<div class="bg-player left" id="bgLeft" aria-hidden="true"></div>
+<div class="bg-player right" id="bgRight" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <h1>🏀 篮球水平测评问卷</h1>
@@ -162,6 +172,18 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
     <p class="hint">名字必填（一个名字只能测一次，测完自动存档）；身高体重请填真实值，臂展不知道可以留空。</p>
     <div class="grid2">
       <div class="field"><label>名字（必填，唯一）</label><input id="f_name" type="text" maxlength="20" placeholder="如 张三"></div>
+      <div class="field"><label>常打球局</label>
+        <select id="f_scene">
+          <option value="随便玩玩">随便玩玩</option>
+          <option value="小区级">小区级</option>
+          <option value="班级比赛" selected>班级比赛</option>
+          <option value="班级詹姆斯">班级詹姆斯</option>
+          <option value="学院院队">学院院队</option>
+          <option value="院队乔丹">院队乔丹</option>
+          <option value="校队水平">校队水平</option>
+          <option value="乐邦詹士（玩笑）">乐邦詹士（玩笑）</option>
+        </select>
+      </div>
       <div class="field"><label>身高（cm）</label><input id="f_height" type="number" min="100" max="250" placeholder="如 178"></div>
       <div class="field"><label>体重（kg）</label><input id="f_weight" type="number" min="30" max="180" placeholder="如 72"></div>
       <div class="field"><label>臂展（cm，可不填）</label><input id="f_arm" type="number" min="100" max="260" placeholder="如 180"></div>
@@ -229,6 +251,45 @@ const T = (t, dim, ...o) => ({ t, dim, tag:'self', o: o.map((s,i)=>[s, i+1]) });
 const M = (t, dim, o) => ({ t, dim, tag:'meas', o });
 const SHOTS10 = [['0–2 个',1],['3–4 个',2],['5–6 个',3],['7–8 个',4],['9–10 个',5]];
 const SHOTS3  = [['0–1 个',1],['2 个',2],['3–4 个',3],['5–6 个',4],['7 个及以上',5]];
+
+/* ============ 两侧背景球星（SVG 球衣剪影，低透明度） ============ */
+const PLAYER_ART = {
+  '迈克尔·乔丹': {num:'23', en:'MICHAEL JORDAN', c1:'#c8102e', c2:'#1d1d1f'},
+  '勒布朗·詹姆斯': {num:'23', en:'LEBRON JAMES', c1:'#552583', c2:'#fdb927'},
+  '克莱·汤普森': {num:'11', en:'KLAY THOMPSON', c1:'#1d428a', c2:'#ffc72c'},
+  '卢卡·东契奇': {num:'77', en:'LUKA DONCIC', c1:'#552583', c2:'#fdb927'},
+  '韦德': {num:'3', en:'DWYANE WADE', c1:'#98002e', c2:'#f9a01b'},
+  '德拉蒙德·格林': {num:'23', en:'DRAYMOND GREEN', c1:'#1d428a', c2:'#ffc72c'},
+  '凯文·杜兰特': {num:'35', en:'KEVIN DURANT', c1:'#e56020', c2:'#1d1160'},
+  '霍福德': {num:'15', en:'AL HORFORD', c1:'#007a33', c2:'#ba9653'},
+  '戈贝尔': {num:'27', en:'RUDY GOBERT', c1:'#0c2340', c2:'#78be20'},
+  '伊戈达拉': {num:'9', en:'ANDRE IGUODALA', c1:'#1d428a', c2:'#ffc72c'},
+  '帕特里克·贝弗利': {num:'21', en:'PATRICK BEVERLEY', c1:'#1d428a', c2:'#c4ced4'},
+  'OG·阿奴诺比': {num:'8', en:'OG ANUNOBY', c1:'#006bb6', c2:'#f58426'},
+  '鲁迪·戈贝尔': {num:'27', en:'RUDY GOBERT', c1:'#0c2340', c2:'#78be20'},
+  'PJ·塔克': {num:'17', en:'P.J. TUCKER', c1:'#ce1141', c2:'#111111'},
+  '丹尼斯·罗德曼': {num:'91', en:'DENNIS RODMAN', c1:'#ce1141', c2:'#111111'},
+  '科比·布莱恩特': {num:'24', en:'KOBE BRYANT', c1:'#552583', c2:'#fdb927'},
+  '约翰·斯托克顿': {num:'12', en:'JOHN STOCKTON', c1:'#002b5c', c2:'#f9a01b'},
+  '克里斯·保罗': {num:'3', en:'CHRIS PAUL', c1:'#002d62', c2:'#e56020'},
+  '威尔特·张伯伦': {num:'13', en:'WILT CHAMBERLAIN', c1:'#006bb6', c2:'#ffc72c'},
+  '沙奎尔·奥尼尔': {num:'34', en:"SHAQUILLE O'NEAL", c1:'#552583', c2:'#fdb927'}
+};
+function playerArtHTML(name){
+  const p = PLAYER_ART[name] || {num:'', en:name, c1:'#3a4152', c2:'#cfd4de'};
+  return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="100" cy="34" r="20" fill="${p.c1}"/>
+    <path d="M72 56 L88 51 Q100 66 112 51 L128 56 L158 102 L134 116 L126 100 L126 288 L74 288 L74 100 L66 116 L42 102 Z" fill="${p.c1}"/>
+    <text x="100" y="185" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="56" font-weight="900" fill="${p.c2}">${p.num}</text>
+  </svg>
+  <div class="bp-name">${name}</div>
+  <div class="bp-en">${p.en}</div>`;
+}
+function setBgPlayers(left, right){
+  const L = document.getElementById('bgLeft'), R = document.getElementById('bgRight');
+  if(L) L.innerHTML = playerArtHTML(left);
+  if(R) R.innerHTML = playerArtHTML(right);
+}
 
 /* ============ 画像篇 25 题（side: off 进攻向 / def 防守向 / gen 通用；max>1 为多选按点选顺序排名） ============ */
 const PROFILES = [
@@ -365,7 +426,13 @@ const PROFILES = [
     ['追梦型：防守 + 组织策应','tpl-draymond'],
     ['戈贝尔型：护框 + 吃饼蓝领','tpl-gobert'],
     ['霍福德型：空间型内线','tpl-horford'],
-    ['卡佩拉型：挡拆吃饼','tpl-capela']
+    ['卡佩拉型：挡拆吃饼','tpl-capela'],
+    ['乔丹型：攻防一体持球锋卫','tpl-mj'],
+    ['科比型：技术流单打锋卫','tpl-kobe'],
+    ['斯托克顿型：古典控卫','tpl-stockton'],
+    ['保罗型：控场中距离','tpl-cp3'],
+    ['威尔特型：内线数据怪兽','tpl-wilt'],
+    ['奥尼尔型：禁区巨无霸','tpl-shaq']
   ]},
   /* —— 防守向 6 题（画20–画25） —— */
   {side:'def', t:'防守端，你最常被安排防谁？', max:3, o:[
@@ -458,7 +525,25 @@ const OFF_ARCHETYPES = [
    desc:'进攻端什么都能干一点：空切、掩护、传球、抢板。数据不炸，但球队赢球离不开你。',
    need:{'进攻':0.25,'意识':0.40,'身体素质':0.35},
    pos:['控球后卫','得分后卫','小前锋','大前锋','中锋','锋卫摇摆','内外摇摆','无所谓'],
-   keys:['energy','quick-pass','swing','pref-balanced','role-bluecollar','role-secondary','clutch-team','clutch-screen','putback','screen-roll','pnr-pass','offball-cut','spot-roam','transition','drib-safe','contact-absorb','shot-mostly-open','spot-wing','tpl-draymond','nick-glue','pass-reset','screening','tempo-patient','tempo-adaptive']}
+   keys:['energy','quick-pass','swing','pref-balanced','role-bluecollar','role-secondary','clutch-team','clutch-screen','putback','screen-roll','pnr-pass','offball-cut','spot-roam','transition','drib-safe','contact-absorb','shot-mostly-open','spot-wing','tpl-draymond','nick-glue','pass-reset','screening','tempo-patient','tempo-adaptive']},
+  {key:'classic-wing', name:'持球全能锋卫摇摆人（古典）', emoji:'🗡️',
+   player:'迈克尔·乔丹 / 科比·布莱恩特',
+   desc:'古典得分后卫的终极形态：持球单打、中距离后仰、突破暴扣、背身脚步样样精通，攻防一体还能顺手锁死对面箭头。',
+   need:{'进攻':0.55,'意识':0.20,'身体素质':0.25},
+   pos:['得分后卫','小前锋','锋卫摇摆'],
+   keys:['iso','iso-mismatch','shoot2-od','shoot2-cs','rim','onball','pref-onball','pref-onball-lean','drive-kick','iso-start','clutch-iso','shot-any','shot-hot-hand','drib-rhythm','drib-flashy','contact-bait','contact-seek','contact-absorb','post-position','post','zone-mid','zone-wing','spot-wing','tpl-mj','tpl-kobe','nick-slasher','shoot-again','ball-in-hand','tempo-iso']},
+  {key:'classic-pg', name:'古典控卫（指挥官）', emoji:'🎻',
+   player:'约翰·斯托克顿 / 克里斯·保罗',
+   desc:'球场上的指挥官：节奏掌控、挡拆阅读、精准传球、低失误，再加一手要命的中距离——古典控卫的看家本领。',
+   need:{'进攻':0.35,'意识':0.45,'身体素质':0.20},
+   pos:['控球后卫','锋卫摇摆'],
+   keys:['onball','pref-onball-lean','pref-balanced','pnr-call','pnr-pass','pnr-feed','drive-kick-org','quick-pass','swing','hub','role-primary','role-secondary','spot-top','zone-mid','tempo-patient','tempo-adaptive','tpl-stockton','tpl-cp3','nick-passer','pass-reset']},
+  {key:'paint-monster', name:'内线巨兽（禁区霸主）', emoji:'🦍',
+   player:'威尔特·张伯伦 / 沙奎尔·奥尼尔',
+   desc:'禁区就是你家客厅：低位要位、背身碾压、前场篮板、篮下暴扣——对面内线看到你都想申请换防。',
+   need:{'进攻':0.45,'意识':0.15,'身体素质':0.40},
+   pos:['中锋','大前锋','内外摇摆'],
+   keys:['post','post-position','post-start','putback','rim','zone-rim','reb-boxout','reb-crash','reb-read','energy','contact-seek','contact-absorb','screen-roll','tpl-wilt','tpl-shaq','nick-rebounder','role-bluecollar']}
 ];
 
 /* ============ 防守画像（6 类） ============ */
@@ -582,6 +667,36 @@ const CORE_OFF = {
     T('篮下终结','进攻','空篮不进','只会正面','惯用手两侧都能放（反篮稳）','左右手都能稳定上篮','各种角度 / 反手都能放进'),
     T('决策 / 不乱打','意识','拿球全靠感觉乱来','偶尔上头','基本合理','决策合理少犯错','冷静正确，总做对的事'),
     T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器')
+  ],
+  'classic-wing': [
+    T('中距离急停跳投','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种角度、急停都稳'),
+    T('后仰跳投 / 后撤步','进攻','不会','见过没练过','能做但不太准','能做且命中不错','后仰、后撤步都稳'),
+    T('背身单打脚步','进攻','不会','只会硬顶','会基本背打','会转身勾手 / 后仰','背打脚步丰富，真假动作都有'),
+    T('持球变向过人','进攻','只会直线运球，遇人就停','会 1–2 个变向但连不起来','能连续做体前变向 / 胯下','能根据防守脚步选动作','紧逼下仍能连续变招并过人'),
+    T('突破终结 / 扣篮','进攻','上篮都不稳','能上篮但跳不高','能稳定突破上篮','能急停抛投 / 强起','能突破暴扣 / 隔人终结'),
+    T('关键球单打','意识','不敢要球','紧张发挥失常','正常','敢投，大多能进','大心脏，关键先生'),
+    T('防守端锁防对方箭头','防守','基本防不住','经常被过','能跟住同水平','能限制对手','能锁死对方箭头'),
+    T('体能与连续作战','身体素质','打几局就喘','后半程掉速','能撑几局','能扛高强度','越打越稳')
+  ],
+  'classic-pg': [
+    T('挡拆发起与阅读防守','意识','不会用挡拆','只会朝一个方向硬突','能借掩护突破或投篮','能读防守选顺下 / 外弹 / 自己攻','能连续调动防守，为全队创造机会'),
+    T('挡拆后分球（内线 / 底角）','进攻','看不到机会','看得到但传不到','能喂给顺下内线','能传弱侧 / 底角','球领人到位，助攻信手拈来'),
+    T('中距离急停跳投','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种角度、急停都稳'),
+    T('传球视野与手法','进攻','只传最近的安全球','看得到空位但传不到','能准确传空位队友','能传空切 / 弱侧 / 提前量','击地 / 背后 / 不看人都行'),
+    T('控运与失误控制','进攻','一逼就失误','压力下容易丢球','能护住球','能顶着逼抢运球','护球稳，几乎不失误'),
+    T('抛投 / 小打大终结','进攻','完全不会','偶尔能进','会基本抛投','能应对协防封盖','抛投、急停都稳'),
+    T('抢断与预判','防守','基本抢不到球','经常赌博式掏球','偶尔能断下传球','能预判传球路线','把握协防时机，抢断不冒险'),
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
+  ],
+  'paint-monster': [
+    T('低位背身要位与强打','进攻','不会要位','要不到位','能要到位置','能稳定背身强打','低位大杀器，一打一个'),
+    T('篮下终结 / 隔人暴扣','进攻','空篮都不进','偶尔进','空位稳定','能接困难球','能隔人暴扣'),
+    T('篮板卡位与篮板统治','身体素质','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
+    T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器'),
+    T('挡拆顺下吃饼','进攻','不会顺下','顺下慢','能顺下','快且路线对','总能跑出空接机会'),
+    T('空中接力 / 接高球','身体素质','接不到','跳不高','能接简单高球','能接高空接','空接常客'),
+    T('禁区对抗与造犯规','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，2+1 常见'),
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
   ]
 };
 
@@ -665,18 +780,47 @@ const GENERAL = [
 /* ============ 野球人设 & 训练处方 ============ */
 const PERSONA_TOP = {
   '进攻':'进攻万花筒', '防守':'防守大闸', '意识':'场上军师',
-  '身体素质':'天赋怪兽'
+  '速度':'闪电侠', '力量':'力量怪兽', '体能':'体能怪'
 };
 const PERSONA_LOW = {
   '进攻':'进攻端还得练', '防守':'防守提款机', '意识':'球商待充值',
-  '身体素质':'身体是革命的本钱'
+  '速度':'慢半拍选手', '力量':'一碰就飞', '体能':'三分钟体力'
 };
 const PRESC = {
   '进攻':['每天 5 组 × 10 罚球并记录命中率，不到 8 中不许走','左右手上篮各 50 次（篮下左右各 5 点，每点 10 次）','长两分五个点各 10 投，先把中距离稳定到 6 成再拉远'],
   '防守':['滑步折返 3 组 × 30 秒，全程保持低重心、手别下压','一对一防守只许滑步不许下手，防到对手失误为止','每次投篮先找人卡位再抢板，养成「先卡位后起跳」的肌肉记忆'],
   '意识':['看球时专盯无球队员的跑位，暂停时先自己猜教练会布置什么','打半场强制自己每回合先观察 1 秒再决定传 / 投 / 突','和队友固定练挡拆两种变化（下顺 / 外弹），各跑 10 次'],
-  '身体素质':['深蹲 / 弓步蹲 + 平板支撑，膝盖对准脚尖，改善对抗底盘','每周 2 次间歇折返跑或跳绳，练耐力也练脚步','每天拉伸 10 分钟，身体灵活才不容易崴脚']
+  '速度':['绳梯 / 快速脚步练习 + 10 米冲刺，每周 3 次','防守滑步折返 3 组 × 30 秒，保持低重心','深蹲跳 / 提踵，练弹跳和启动第一步'],
+  '力量':['深蹲 / 弓步蹲 + 平板支撑，膝盖对准脚尖，改善对抗底盘','俯卧撑 / 哑铃推举循序渐进加量','每次投篮先找人卡位再抢板，习惯用身体'],
+  '体能':['每周 2 次间歇折返跑或跳绳','半场连续打时注意呼吸与强度分配，别一上来就冲死','打几局后主动跑位，把体能留到最后']
 };
+
+/* ============ 更多点评（夸夸 + 结果分析） ============ */
+function scoreTalk(p){
+  if(p >= 90) return '这已经不是「打得不错」了——你就是圈子里的大腿本腿，攻防两端都拿得出手，谁来都得让你三分！';
+  if(p >= 80) return '相当能打！各项能力都在线，半场里妥妥的大腿级人物，队友都想跟你一队。';
+  if(p >= 70) return '水平相当扎实：有拿手好戏，短板也不致命，再精进一步就是圈子里最靓的仔。';
+  if(p >= 60) return '底子很不错：优点已经很明显，把最弱的那一项补上，战力还能再跳一档。';
+  if(p >= 45) return '有模有样了：基本功都在路上，练出两招绝活就能在野球场上横着走。';
+  return '起步阶段别慌——谁不是从运球丢球开始的？照着处方练，进步空间巨大。';
+}
+function dimPraise(n){
+  return ({
+    '进攻':'你的进攻端武器库很丰富，得分对你来说从来不是问题。',
+    '防守':'防守是你的名片——站在场上就是对手的噩梦。',
+    '意识':'球商在线：你总能看到别人看不到的机会。',
+    '速度':'速度就是你的天赋武器，第一步和横移都快人一步。',
+    '力量':'对抗是你的硬通货，顶得住、扛得动、抢得凶。',
+    '体能':'体能怪！打到最后几局还能保持强度，对手都开始喘了你还生龙活虎。'
+  })[n] || '';
+}
+function rankLineOf(total){
+  const prev = loadRecords();
+  const myTotal = +total.toFixed(1);
+  const rank = prev.filter(r=> r.total > myTotal).length + 1;
+  const totalCount = prev.length + 1;
+  return totalCount > 1 ? `🏆 榜单排名：第 ${rank} / ${totalCount} 名（已测名单）` : '🏆 你是第一个上榜的人！';
+}
 
 /* ============ 画像判定 ============ */
 const RANK_W = [1, 0.6, 0.35];
@@ -726,6 +870,11 @@ function styleOnlyFits(archetypes, side){
 function archetypeFits(archetypes, side, dims){
   const dim = {};
   dims.forEach(d=> dim[d.name] = d.pct);
+  // 六维把“身体素质”拆成 速度 / 力量 / 体能，这里汇总回“身体素质”供画像 need 权重使用
+  if(dim['身体素质'] === undefined){
+    const sub = ['速度','力量','体能'].map(n=>dim[n]).filter(v=> v !== undefined);
+    dim['身体素质'] = sub.length ? sub.reduce((a,b)=>a+b,0) / sub.length : 0;
+  }
   return archetypes.map(a=>{
     const stylePct = stylePctOf(new Set(a.keys), side);
     const levelPct = Object.entries(a.need).reduce((s,[k,w])=> s + (dim[k] || 0) * w, 0);
@@ -772,6 +921,7 @@ function normalizeRec(r){
   const num = v => (isFinite(Number(v)) ? Math.round(Number(v)) : 0);
   return {
     name,
+    scene: String(r.scene || ''),
     offKey: r.offKey || '', offName: String(r.offName || '—'), offEmoji: r.offEmoji || '', offFit: num(r.offFit),
     defKey: r.defKey || '', defName: String(r.defName || '—'), defEmoji: r.defEmoji || '', defFit: num(r.defFit),
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
@@ -942,7 +1092,7 @@ function showExistingRecord(rec){
       <div class="arch-head">${esc(rec.name)} 的存档</div>
       <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}（契合度 ${rec.offFit}%）</p>
       <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}（契合度 ${rec.defFit}%）</p>
-      <p>进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b></p>
+      <p>进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b>${rec.scene ? ' · 常打球局：' + esc(rec.scene) : ''}</p>
       <p style="color:var(--mut);font-size:12px">测试时间：${new Date(rec.ts).toLocaleString()}</p>
     </div>`;
   rep.classList.add('show');
@@ -1060,6 +1210,8 @@ async function enterPhase2(){
   const defFits = styleOnlyFits(DEF_ARCHETYPES, 'def');
   chosenOff = offFits[0];
   chosenDef = defFits[0];
+  // 背景球星换成画像的代表球员：左进攻代表、右防守代表
+  setBgPlayers(chosenOff.player.split('/')[0].trim(), chosenDef.player.split('/')[0].trim());
   const offList = CORE_OFF[chosenOff.key];
   const defList = CORE_DEF[chosenDef.key];
 
@@ -1097,6 +1249,16 @@ function ptsOf(list, prefix){
   return scoreToPct(sum / list.length);
 }
 
+/* 六维：进攻 / 防守 / 意识 / 速度 / 力量 / 体能（“身体素质”类题目按关键词拆到后三维） */
+function dimOf(q){
+  if(q.dim !== '身体素质') return q.dim;
+  const t = q.t;
+  if(/体能|耐力|跑位|强度|几局|连打/.test(t)) return '体能';
+  if(/对抗|核心|力量|篮板|冲抢/.test(t)) return '力量';
+  return '速度';
+}
+const DIM_NAMES = ['进攻','防守','意识','速度','力量','体能'];
+
 function computeAll(){
   const offList = CORE_OFF[chosenOff.key];
   const defList = CORE_DEF[chosenDef.key];
@@ -1107,12 +1269,13 @@ function computeAll(){
   const dimSum = {}, dimCnt = {};
   const addDim = (list, prefix)=> list.forEach((q, i)=>{
     const s = answers[`${prefix}${i}`].score;
-    dimSum[q.dim] = (dimSum[q.dim] || 0) + s;
-    dimCnt[q.dim] = (dimCnt[q.dim] || 0) + 1;
+    const d = dimOf(q);
+    dimSum[d] = (dimSum[d] || 0) + s;
+    dimCnt[d] = (dimCnt[d] || 0) + 1;
   });
   addDim(offList, 'o'); addDim(defList, 'd'); addDim(GENERAL, 'g');
-  const dims = ['进攻','防守','意识','身体素质'].map(n=>({
-    name: n, short: n === '身体素质' ? '身体' : n,
+  const dims = DIM_NAMES.map(n=>({
+    name: n, short: n,
     pct: dimCnt[n] ? scoreToPct(dimSum[n] / dimCnt[n]) : 0
   }));
   return { offList, defList, offPct, defPct, genPct, total, dims };
@@ -1135,7 +1298,7 @@ let reportText = '';
 
 function getInfo(){
   const v = id => (document.getElementById(id).value || '').trim();
-  return { name: v('f_name'), height: v('f_height'), weight: v('f_weight'), arm: v('f_arm') };
+  return { name: v('f_name'), scene: (document.getElementById('f_scene') || {}).value || '—', height: v('f_height'), weight: v('f_weight'), arm: v('f_arm') };
 }
 
 async function generateReport(){
@@ -1216,12 +1379,26 @@ async function generateReport(){
   const weakLis = sortedDims.slice(-2).reverse().map(r=>`<li><b>${r.name}</b>：${r.pct.toFixed(0)} 分</li>`).join('');
   const drills = PRESC[low.name].map(d=>`<li>${d}</li>`).join('');
 
+  const offFirst = offMain.player.split('/')[0].trim();
+  const defFirst = defMain.player.split('/')[0].trim();
+  const scene = info.scene || '—';
+  const commentBox = `
+    <div class="box" style="margin-bottom:12px">
+      <h3>✨ 综合点评</h3>
+      <p><b>${scoreTalk(total)}</b></p>
+      <p>你的常打球局是「${esc(scene)}」，所有分数都按这个圈子的相对水平来算。</p>
+      <p>进攻端你拿的是「${offMain.name}」的剧本，像 ${offFirst} 一样打球；防守端你是「${defMain.name}」，有 ${defFirst} 那股劲儿——你的球风就是：${offMain.name} + ${defMain.name}。</p>
+      <p>六维里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
+      <p>${rankLineOf(total)}</p>
+    </div>`;
+
   document.getElementById('reportBody').innerHTML = `
     <div class="scorebox">
       <div class="big">${total.toFixed(1)}</div>
       <div class="of">/ 100 分（进攻核心 30% + 防守核心 30% + 通用能力 40%，水平相近球友之间的相对水平）</div>
     </div>
     <div class="persona">🎭 野球人设：${persona}</div>
+    ${commentBox}
     <div class="box" style="margin-bottom:12px">
       <div class="arch-head">进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）</div>
       <p>${offMain.desc}</p>
@@ -1287,7 +1464,7 @@ async function generateReport(){
 
   // 存档：一个名字只能测一次
   const rec = {
-    name: info.name,
+    name: info.name, scene: info.scene || '',
     offKey: chosenOff.key, offName: offMain.name, offEmoji: offMain.emoji, offFit: offMain.fit,
     defKey: chosenDef.key, defName: defMain.name, defEmoji: defMain.emoji, defFit: defMain.fit,
     offPct: Math.round(offPct), defPct: Math.round(defPct), genPct: Math.round(genPct),
@@ -1391,10 +1568,16 @@ function buildText(o){
   L.push('【篮球水平测评 · D老师出品】');
   L.push('');
   L.push('—— 基本信息 ——');
-  L.push(`名字 ${info.name || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
+  L.push(`名字 ${info.name || '—'} / 常打球局 ${info.scene || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
   L.push('');
   L.push(`—— 综合得分 ${total.toFixed(1)} / 100（水平相近球友之间的相对水平）——`);
   L.push(`🎭 野球人设：${persona}`);
+  L.push('');
+  L.push('—— 综合点评 ——');
+  L.push(scoreTalk(total));
+  L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}），防守端你是「${defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
+  L.push(`六维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
+  L.push(rankLineOf(total));
   L.push('');
   L.push('—— 打球画像 ——');
   L.push(`进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）`);
@@ -1487,6 +1670,7 @@ function fallback(text, done){
 
 /* ============ 按钮绑定 ============ */
 renderRecords();
+setBgPlayers('迈克尔·乔丹', '勒布朗·詹姆斯');
 document.getElementById('exportBtn').addEventListener('click', exportRecords);
 document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', e=>{
