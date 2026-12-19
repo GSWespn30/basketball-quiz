@@ -132,7 +132,9 @@ canvas{max-width:100%}
 .bar.role .vl{width:46px}
 .big-q{font-size:14px;margin:6px 0 0}
 .big-q b{color:var(--acc2)}
-.rec-row{display:grid;grid-template-columns:1.1fr 1.5fr 1.5fr .6fr .6fr .6fr .7fr;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;min-width:560px}
+.rec-row{display:grid;grid-template-columns:1.1fr 1.5fr 1.5fr .6fr .6fr .6fr .7fr .7fr;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;min-width:640px}
+.rec-del{background:transparent;color:#e5484d;border:1px solid rgba(229,72,77,.4);padding:3px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;width:auto}
+.rec-del:hover{background:rgba(229,72,77,.12);transform:none;filter:none}
 .rec-head{color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}
 .rec-name{font-weight:700}
 .rec-total{font-weight:800;color:var(--acc)}
@@ -205,7 +207,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 
   <section class="card" id="recordsCard">
     <h2>🏆 已测名单（云端共享）</h2>
-    <p class="hint">测完自动保存到本机并上传云端榜单，按总分排序；每个名字只能测一次（云端 + 本机一起核对）。也支持导出 / 导入 JSON 手动合并（同名保留本地记录）</p>
+    <p class="hint">测完自动保存到本机并上传云端榜单，按总分排序；每个名字只能测一次（云端 + 本机一起核对）。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
     <div class="row-btn">
@@ -883,7 +885,7 @@ function renderRecords(){
   const el = document.getElementById('recordsBody');
   if(!list.length){ el.innerHTML = '<p class="hint" style="margin:0">还没有人测过，来做第一个。</p>'; return; }
   let html = `<div style="overflow-x:auto"><div class="rec-row rec-head">
-    <span>名字</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span></div>`;
+    <span>名字</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>操作</span></div>`;
   list.forEach(r=>{
     html += `<div class="rec-row">
       <span class="rec-name">${esc(r.name)}</span>
@@ -891,10 +893,34 @@ function renderRecords(){
       <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
       <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
       <span class="rec-total">${r.total}</span>
+      <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
     </div>`;
   });
   html += '</div>';
   el.innerHTML = html;
+}
+
+/* 删除单条记录（本机 + 云端；删掉后同名可重测） */
+async function deleteRecordDirect(name){
+  const nm = normName(name);
+  setCloudStatus('☁️ 正在删除云端记录…');
+  let cloudMsg = '';
+  const remote = await fetchCloudRecords();
+  if(remote === null){
+    cloudMsg = '云端暂时连不上，只删了本机记录';
+  } else {
+    const kept = remote.filter(r=> normName(r.name) !== nm);
+    if(kept.length === remote.length){
+      cloudMsg = '云端本来就没有这个名字';
+    } else {
+      const ok = await pushCloudRecords(kept);
+      cloudMsg = ok ? '已从本机 + 云端移除，这个名字可以重新测' : '云端删除失败（token / 网络问题），只删了本机记录';
+    }
+  }
+  const local = loadRecords().filter(r=> normName(r.name) !== nm);
+  saveRecords(local);
+  renderRecords();
+  setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
 }
 
 function checkName(){
@@ -1471,6 +1497,12 @@ document.getElementById('importFile').addEventListener('change', e=>{
   reader.readAsText(f, 'utf-8');
 });
 document.getElementById('clearBtn').addEventListener('click', clearRecords);
+document.getElementById('recordsBody').addEventListener('click', e=>{
+  const btn = e.target.closest('.rec-del');
+  if(!btn) return;
+  const name = btn.dataset.name;
+  if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个名字可以重新测。`)) deleteRecordDirect(name);
+});
 document.getElementById('cloudBtn').addEventListener('click', refreshFromCloud);
 refreshFromCloud();
 document.getElementById('toPhase2').addEventListener('click', enterPhase2);
