@@ -151,6 +151,7 @@ canvas{max-width:100%}
 .rec-legend{cursor:pointer}
 .rec-legend:hover{background:rgba(255,179,71,.07)}
 .rec-legend .rec-name{color:var(--acc2)}
+.rec-row.rec-legend, .rec-row.rec-legend-head{grid-template-columns:1.1fr 1.5fr 1.5fr 1.6fr .8fr;min-width:560px}
 
 .note{
   color:var(--mut);font-size:13px;border-left:3px solid var(--acc);
@@ -1151,6 +1152,12 @@ async function refreshFromCloud(){
   return remote;
 }
 
+function topDimsText(rec, n){
+  const d = rec.dims || {};
+  return DIM_NAMES.map(k=>({k, v: d[k] || 0})).sort((a,b)=> b.v - a.v).slice(0, n || 2)
+    .map(x=> `${x.k} ${x.v}`).join(' · ');
+}
+
 function renderRecords(){
   updateNameWarn();
   const all = loadRecords().slice().sort((a,b)=> b.total - a.total);
@@ -1160,16 +1167,15 @@ function renderRecords(){
   let html = '';
   if(legends.length){
     html += `<div class="box" style="margin-bottom:12px;border-color:rgba(255,179,71,.35)">
-      <h3>👑 传奇标杆（基准线）· 点击查看六维图 / 强势属性 / 人物评价（不可删除）</h3>
-      <div style="overflow-x:auto"><div class="rec-row rec-head">
-        <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>详情</span></div>`;
+      <h3>👑 传奇标杆（基准线）· 点击查看六维图 / 优势属性评分（不可删除）</h3>
+      <div style="overflow-x:auto"><div class="rec-row rec-head rec-legend-head">
+        <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>优势属性</span><span>详情</span></div>`;
     legends.forEach(r=>{
       html += `<div class="rec-row rec-legend" data-name="${esc(r.name)}">
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
         <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
-        <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
-        <span class="rec-total">${r.total}</span>
+        <span style="color:var(--acc2)">${esc(topDimsText(r, 2))}</span>
         <span style="color:var(--acc2);font-size:12px">点击查看 →</span>
       </div>`;
     });
@@ -1222,7 +1228,7 @@ async function deleteRecordDirect(name){
   setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
 }
 
-/* 点击传奇标杆：显示六维图 / 强势属性 / 人物评价 */
+/* 点击传奇标杆：显示六维图 + 优势 / 特点评分（不显示总评） */
 function showLegendDetail(name){
   const rec = findRecord(normName(name));
   const box = document.getElementById('legendDetail');
@@ -1238,12 +1244,10 @@ function showLegendDetail(name){
       <div style="flex:1;min-width:240px">
         <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
         <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
-        <p>强势属性：</p>
+        <p>强势属性 / 特点评分：</p>
         <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b> ${d.pct} 分：${dimPraise(d.name)}</li>`).join('')}</ul>
-        <p style="color:var(--mut);font-size:13px">进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b></p>
       </div>
     </div>
-    <div class="note" style="margin:8px 0 0">${esc(rec.legendEval || scoreTalk(rec.total))}</div>
     <div class="row-btn"><button class="ghost" onclick="document.getElementById('legendDetail').style.display='none'">收起</button></div>
   `;
   drawRadar(dimDims, 'legendRadar');
