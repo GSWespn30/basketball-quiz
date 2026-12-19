@@ -938,6 +938,12 @@ const DESC_LONG = {
 
 /* ============ 画像判定 ============ */
 const RANK_W = [1, 0.6, 0.35];
+/* 画像题权重：核心打法题高、参考性/娱乐性习惯低（索引对应 PROFILES 0..24） */
+const PROFILE_W = [
+  1.0, 0.9, 0.8, 0.8, 0.7, 0.8, 0.6, 0.5, 0.5, 0.35,
+  0.5, 0.4, 0.8, 0.5, 0.3, 0.35, 0.45, 0.0, 0.35, 0.9,
+  0.7, 0.7, 0.6, 0.6, 0.6
+];
 const POS_MAP = {
   'size-guard':['控球后卫','得分后卫','锋卫摇摆'],
   'size-wing':['得分后卫','小前锋','锋卫摇摆'],
@@ -982,19 +988,21 @@ function chanceWeight(qi, keySet){
 /* 习惯契合度（概率校正版）：匹配度 = (实际命中 - 随机期望) / (1 - 随机期望)
    这样 key 集大/小、选项数多少都不会带来结构性偏差；只看“本侧 + 通用”的题 */
 function stylePctOf(keySet, side){
-  let sum = 0, cnt = 0;
+  let sum = 0, wsum = 0;
   PROFILES.forEach((q, qi)=>{
     if(q.side !== side && q.side !== 'gen') return;
     if(!q.o.some(([,k])=> keySet.has(k))) return;
     const E = chanceWeight(qi, keySet);
     if(E >= 0.999) return; // 该题所有选项都在 key 里，没区分度
-    cnt++;
+    const w = PROFILE_W[qi];
+    if(!w) return;            // 权重为 0：不参与画像判定
+    wsum += w;
     const ans = answers[`p${qi}`];
     if(!ans || !ans.picks || !ans.picks.length) return;
     const hit = pickWeight(ans.picks, keySet);
-    sum += (hit - E) / (1 - E);   // 不逐题截断：否则负偏差被抹掉，随机基线仍然偏高
+    sum += w * (hit - E) / (1 - E);   // 按题权重加权
   });
-  return cnt ? Math.max(0, Math.min(100, sum / cnt * 100)) : 0;
+  return wsum ? Math.max(0, Math.min(100, sum / wsum * 100)) : 0;
 }
 
 function dualOf(main, sec){
