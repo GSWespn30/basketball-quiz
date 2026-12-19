@@ -148,6 +148,9 @@ canvas{max-width:100%}
 .rec-head{color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}
 .rec-name{font-weight:700}
 .rec-total{font-weight:800;color:var(--acc)}
+.rec-legend{cursor:pointer}
+.rec-legend:hover{background:rgba(255,179,71,.07)}
+.rec-legend .rec-name{color:var(--acc2)}
 
 .note{
   color:var(--mut);font-size:13px;border-left:3px solid var(--acc);
@@ -236,6 +239,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
     <p class="hint">测完自动保存到本机并上传云端榜单，按总分排序；每个昵称只能测一次（云端 + 本机一起核对）。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
+    <div id="legendDetail" style="display:none;margin-top:12px"></div>
     <div class="row-btn">
       <button id="exportBtn">📤 导出名单 JSON</button>
       <button class="ghost" id="importBtn">📥 导入名单 JSON</button>
@@ -277,7 +281,10 @@ const PLAYER_ART = {
   '约翰·斯托克顿': {en:'JOHN STOCKTON', img:'players/stockton.jpg'},
   '克里斯·保罗': {en:'CHRIS PAUL', img:'players/cp3.jpg'},
   '威尔特·张伯伦': {en:'WILT CHAMBERLAIN', img:'players/wilt.jpg'},
-  '沙奎尔·奥尼尔': {en:"SHAQUILLE O'NEAL", img:'players/shaq.jpg'}
+  '沙奎尔·奥尼尔': {en:"SHAQUILLE O'NEAL", img:'players/shaq.jpg'},
+  '蒂姆·邓肯': {en:'TIM DUNCAN', img:'players/duncan.jpg'},
+  '哈基姆·奥拉朱旺': {en:'HAKEEM OLAJUWON', img:'players/hakeem.jpg'},
+  '维克托·文班亚马': {en:'VICTOR WEMBANYAMA', img:'players/wemby.jpg'}
 };
 function playerArtHTML(name){
   const p = PLAYER_ART[name] || {en:'', img:''};
@@ -307,6 +314,7 @@ const PROFILES = [
     ['空位三分（接球定点）','shoot3-cs'],
     ['突破上篮 / 抛投','rim'],
     ['背身单打 / 低位脚步','post'],
+    ['低位脚步 / 打板中投（技巧流内线）','post-skill'],
     ['空切、二次进攻吃饼','putback']
   ]},
   {side:'off', t:'持球和无球，你更喜欢哪种？', o:[
@@ -431,7 +439,9 @@ const PROFILES = [
     ['斯托克顿型：古典控卫','tpl-stockton'],
     ['保罗型：控场中距离','tpl-cp3'],
     ['威尔特型：内线数据怪兽','tpl-wilt'],
-    ['奥尼尔型：禁区巨无霸','tpl-shaq']
+    ['奥尼尔型：禁区巨无霸','tpl-shaq'],
+    ['邓肯型：大基本功技巧内线','tpl-duncan'],
+    ['奥拉朱旺型：梦幻脚步','tpl-hakeem']
   ]},
   /* —— 防守向 6 题（画20–画25） —— */
   {side:'def', t:'防守端，你最常被安排防谁？', max:3, o:[
@@ -475,7 +485,7 @@ const PROFILES = [
   ]}
 ];
 
-/* ============ 进攻画像（8 类） ============ */
+/* ============ 进攻画像（12 类） ============ */
 const OFF_ARCHETYPES = [
   {key:'offball-shooter', name:'无球射手（跑位型）', emoji:'🎯',
    player:'克莱·汤普森 / 雷吉·米勒 / 雷·阿伦',
@@ -542,42 +552,48 @@ const OFF_ARCHETYPES = [
    desc:'禁区就是你家客厅：低位要位、背身碾压、前场篮板、篮下暴扣——对面内线看到你都想申请换防。',
    need:{'进攻':0.45,'意识':0.15,'身体素质':0.40},
    pos:['中锋','大前锋','内外摇摆'],
-   keys:['post','post-position','post-start','putback','rim','zone-rim','reb-boxout','reb-crash','reb-read','energy','contact-seek','contact-absorb','screen-roll','tpl-wilt','tpl-shaq','nick-rebounder','role-bluecollar']}
+   keys:['post','post-position','post-start','putback','rim','zone-rim','reb-boxout','reb-crash','reb-read','energy','contact-seek','contact-absorb','screen-roll','tpl-wilt','tpl-shaq','nick-rebounder','role-bluecollar']},
+  {key:'skilled-big', name:'技巧型内线（低位大师）', emoji:'🧠',
+   player:'蒂姆·邓肯 / 哈基姆·奥拉朱旺 / 凯文·麦克海尔',
+   desc:'不靠蛮力靠脑子和脚步：低位虚实转身、勾手、打板中投、高位策应——"大基本功"的殿堂级内线。',
+   need:{'进攻':0.45,'意识':0.30,'身体素质':0.25},
+   pos:['大前锋','中锋','内外摇摆'],
+   keys:['post-skill','post','post-position','post-start','zone-mid','shoot2-cs','putback','zone-rim','screening','pref-balanced','pass-reset','swing','tpl-duncan','tpl-hakeem','nick-rebounder','reb-read']}
 ];
 
 /* ============ 防守画像（6 类） ============ */
 const DEF_ARCHETYPES = [
-  {key:'perimeter-lock', name:'外线锁防（单防尖兵）', emoji:'🔒',
+  {key:'perimeter-lock', name:'外线锁防（单防尖兵）', emoji:'🔒', weakName:'外线领防者',
    player:'帕特里克·贝弗利 / 马库斯·斯玛特 / 朱·霍勒迪',
    desc:'专盯对方外线箭头：贴防、挤掩护、给压力，让对面最会打的人难受一整场。',
    need:{'防守':0.65,'意识':0.15,'身体素质':0.20},
    pos:['控球后卫','得分后卫','小前锋','锋卫摇摆'],
    keys:['perim-lock','def-press','def-one-step','fight-over','offball-stick','offball-chase','tpl-draymond','nick-defender','role-bluecollar','contact-absorb']},
-  {key:'switch-defender', name:'换防多面手', emoji:'🔁',
+  {key:'switch-defender', name:'换防多面手', emoji:'🔁', weakName:'换防者',
    player:'OG·阿奴诺比 / 巴姆·阿德巴约 / 米卡尔·布里奇斯',
    desc:'从 1 号位换到 5 号位都不吃亏：换防、延误、补位、外线锁防，专门拆对方挡拆。就算不会挤掩护，换防一样是顶级防挡拆。',
    need:{'防守':0.60,'意识':0.20,'身体素质':0.20},
    pos:['得分后卫','小前锋','大前锋','中锋','锋卫摇摆','内外摇摆'],
    keys:['switch','adaptive','trap','def-one-step','help','offball-help','offball-lane','rim-vertical','contact-absorb','fight-over','nick-defender','role-secondary','def-recover']},
-  {key:'rim-protector', name:'护框核心（禁区最后一道门）', emoji:'🧱',
+  {key:'rim-protector', name:'护框核心（禁区最后一道门）', emoji:'🧱', weakName:'护框者',
    player:'鲁迪·戈贝尔 / 安东尼·戴维斯 / 迈尔斯·特纳',
    desc:'蹲坑护框、垂直起跳、协防补位，防守端一夫当关，逼得对手只能在外面投。',
    need:{'防守':0.65,'意识':0.15,'身体素质':0.20},
    pos:['中锋','大前锋','内外摇摆'],
    keys:['rim-protect','drop','rim-vertical','rim-chase','offball-help','post-def','reb-boxout','role-bluecollar','tpl-gobert','nick-defender','nick-rebounder']},
-  {key:'post-defender', name:'低位铁闸（顶防苦力）', emoji:'💪',
+  {key:'post-defender', name:'低位铁闸（顶防苦力）', emoji:'💪', weakName:'低位顶防者',
    player:'PJ·塔克 / 本·华莱士 / 史蒂文·亚当斯',
    desc:'下盘稳、有力量，低位顶防、绕前不让接球，专门干扛大个的脏活累活。',
    need:{'防守':0.55,'意识':0.15,'身体素质':0.30},
    pos:['大前锋','中锋','内外摇摆'],
    keys:['post-def','rim-body','reb-boxout','drop','def-sag','contact-absorb','rim-vertical','offball-stick','role-bluecollar','nick-rebounder','tpl-gobert']},
-  {key:'help-disruptor', name:'协防扫荡者（Disruptor）', emoji:'🕸️',
+  {key:'help-disruptor', name:'协防扫荡者（Disruptor）', emoji:'🕸️', weakName:'协防者',
    player:'德雷蒙德·格林 / 罗伯特·威廉姆斯 / 赫伯特·琼斯',
    desc:'不黏死一个人，靠预判、协防、补位和抢断搅乱对方整个进攻，防守轮的发动机。',
    need:{'防守':0.50,'意识':0.35,'身体素质':0.15},
    pos:['大前锋','小前锋','中锋','锋卫摇摆','内外摇摆'],
    keys:['help','energy','trap','adaptive','def-reach','offball-lane','offball-help','rim-chase','switch','nick-defender','tpl-draymond','role-bluecollar','def-recover']},
-  {key:'rebound-bluecollar', name:'篮板蓝领（内线苦力）', emoji:'🧹',
+  {key:'rebound-bluecollar', name:'篮板蓝领（内线苦力）', emoji:'🧹', weakName:'篮板手',
    player:'丹尼斯·罗德曼 / 凯文·卢尼 / 史蒂文·亚当斯',
    desc:'卡位、判断落点、抢攻防篮板，二次进攻和肉搏对抗全靠你。',
    need:{'防守':0.35,'意识':0.25,'身体素质':0.40},
@@ -585,7 +601,7 @@ const DEF_ARCHETYPES = [
    keys:['reb-boxout','reb-read','reb-crash','rim-body','rim-box','post-def','drop','role-bluecollar','tpl-gobert','tpl-capela','nick-rebounder','contact-absorb']}
 ];
 
-/* ============ 进攻画像专属核心能力（8 题 × 8 类） ============ */
+/* ============ 进攻画像专属核心能力（12 题 × 12 类） ============ */
 const CORE_OFF = {
   'offball-shooter': [
     M('接球中距离定点（4.5 m，5 点各 2 球共 10 球，命中数）','进攻',SHOTS10),
@@ -740,6 +756,20 @@ const CORE_OFF = {
     T('护框与干扰','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','纵向护框形成威慑'),
     T('掩护质量','意识','基本不做掩护','掩护不规范','能站定做好基本掩护','能找准角度创造空位','能根据防守选顺下 / 外弹'),
     T('近距离勾手 / 抛投','进攻','完全不会','偶尔能进','会基本勾手 / 抛投','能稳定命中','手感柔和，怎么防都能放进去')
+  ],
+  'skilled-big': [
+    T('低位背身要位与强打','进攻','不会要位','要不到位','能要到位置','能稳定背身强打','低位大杀器，一打一个'),
+    T('低位脚步（转身 / 假动作）','进攻','没有脚步','只有一招','会基本背身脚步','会按防守选转身 / 假动作','梦幻脚步，怎么防都难受'),
+    T('勾手 / 近距离手感','进攻','完全不会','偶尔能进','会基本勾手','能稳定命中','左右手勾手都柔和'),
+    M('中距离打板 / 定点（4.5 m，5 点各 2 球共 10 球，命中数）','进攻',SHOTS10),
+    T('高位策应 / 手递手','意识','不会策应','站着递球','能完成基本手递手','能高位发牌找空位','策应核心，全队围绕你转'),
+    T('挡拆顺下 / 短挡拆','进攻','不会顺下','顺下慢','能顺下','能读防守选顺下 / 外弹','顺下时机恰到好处'),
+    T('篮下终结','进攻','空篮不进','偶尔进','空位稳定','能接困难球','各种角度都能放进'),
+    T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器'),
+    T('低位防守 / 顶防','防守','一顶就退','撑不住位置','能顶住同体重对手','能用绕前阻止接球','能防更高大的对手'),
+    T('护框与干扰（协防 / 盖帽）','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','防守支柱，禁区威慑'),
+    T('防守站位与协防预判','防守','总失位','经常被过','基本站对','能提前堵路线','预判大师'),
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
   ]
 };
 
@@ -932,6 +962,10 @@ function stylePctOf(keySet, side){
   return cnt ? Math.max(0, Math.min(100, sum / cnt * 100)) : 0;
 }
 
+function dualOf(main, sec){
+  return (main && sec && Math.abs(main.fit - sec.fit) <= 5) ? sec : null;
+}
+
 function sizePosPct(a){
   const sizeAns = answers.p15;
   const sizeKey = (sizeAns && sizeAns.picks && sizeAns.picks[0]) ? sizeAns.picks[0].key : 'size-any';
@@ -1005,7 +1039,9 @@ function normalizeRec(r){
   return {
     name,
     scene: String(r.scene || ''),
+    legend: !!r.legend, legendTag: String(r.legendTag || ''), legendEval: String(r.legendEval || ''),
     offKey: r.offKey || '', offName: String(r.offName || '—'), offEmoji: r.offEmoji || '', offFit: num(r.offFit),
+    offDualName: String(r.offDualName || ''), offDualEmoji: String(r.offDualEmoji || ''),
     defKey: r.defKey || '', defName: String(r.defName || '—'), defEmoji: r.defEmoji || '', defFit: num(r.defFit),
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
     total: +total.toFixed(1),
@@ -1016,14 +1052,16 @@ function normalizeRec(r){
 
 function mergeRecords(incoming){
   const list = loadRecords();
-  const existing = new Set(list.map(r=> normName(r.name)));
   let added = 0, skipped = 0, invalid = 0;
   (incoming || []).forEach(raw=>{
     const r = normalizeRec(raw);
     if(!r){ invalid++; return; }
     const nm = normName(r.name);
-    if(existing.has(nm)){ skipped++; return; }
-    existing.add(nm);
+    const idx = list.findIndex(x=> normName(x.name) === nm);
+    if(idx >= 0){
+      if(r.legend) list[idx] = r;   // 传奇标杆记录以云端版本为准（带 legend 标记 / 评价）
+      skipped++; return;
+    }
     list.push(r);
     added++;
   });
@@ -1115,28 +1153,55 @@ async function refreshFromCloud(){
 
 function renderRecords(){
   updateNameWarn();
-  const list = loadRecords().slice().sort((a,b)=> b.total - a.total);
+  const all = loadRecords().slice().sort((a,b)=> b.total - a.total);
+  const legends = all.filter(r=> r.legend).sort((a,b)=> b.total - a.total);
+  const normals = all.filter(r=> !r.legend);
   const el = document.getElementById('recordsBody');
-  if(!list.length){ el.innerHTML = '<p class="hint" style="margin:0">还没有人测过，来做第一个。</p>'; return; }
-  let html = `<div style="overflow-x:auto"><div class="rec-row rec-head">
-    <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>操作</span></div>`;
-  list.forEach(r=>{
-    html += `<div class="rec-row">
-      <span class="rec-name">${esc(r.name)}</span>
-      <span>${r.offEmoji || ''} ${esc(r.offName)}</span>
-      <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
-      <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
-      <span class="rec-total">${r.total}</span>
-      <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
-    </div>`;
-  });
-  html += '</div>';
+  let html = '';
+  if(legends.length){
+    html += `<div class="box" style="margin-bottom:12px;border-color:rgba(255,179,71,.35)">
+      <h3>👑 传奇标杆（基准线）· 点击查看六维图 / 强势属性 / 人物评价（不可删除）</h3>
+      <div style="overflow-x:auto"><div class="rec-row rec-head">
+        <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>详情</span></div>`;
+    legends.forEach(r=>{
+      html += `<div class="rec-row rec-legend" data-name="${esc(r.name)}">
+        <span class="rec-name">${esc(r.name)}</span>
+        <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
+        <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
+        <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
+        <span class="rec-total">${r.total}</span>
+        <span style="color:var(--acc2);font-size:12px">点击查看 →</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+  if(normals.length){
+    html += `<div style="overflow-x:auto"><div class="rec-row rec-head">
+      <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>操作</span></div>`;
+    normals.forEach(r=>{
+      html += `<div class="rec-row">
+        <span class="rec-name">${esc(r.name)}</span>
+        <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
+        <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
+        <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
+        <span class="rec-total">${r.total}</span>
+        <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
+      </div>`;
+    });
+    html += `</div>`;
+  } else {
+    html += `<p class="hint" style="margin:10px 0 0">普通玩家还没有人测过，来做第一个。</p>`;
+  }
   el.innerHTML = html;
+  const ld = document.getElementById('legendDetail');
+  if(ld && !document.querySelector('.rec-legend')) ld.innerHTML = '';
 }
 
-/* 删除单条记录（本机 + 云端；删掉后同名可重测） */
+/* 删除单条记录（本机 + 云端；删掉后同名可重测）；传奇标杆不可删 */
 async function deleteRecordDirect(name){
   const nm = normName(name);
+  const cur = findRecord(nm);
+  if(cur && cur.legend){ setCloudStatus('👑 传奇标杆记录不可删除'); return; }
   setCloudStatus('☁️ 正在删除云端记录…');
   let cloudMsg = '';
   const remote = await fetchCloudRecords();
@@ -1155,6 +1220,34 @@ async function deleteRecordDirect(name){
   saveRecords(local);
   renderRecords();
   setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
+}
+
+/* 点击传奇标杆：显示六维图 / 强势属性 / 人物评价 */
+function showLegendDetail(name){
+  const rec = findRecord(normName(name));
+  const box = document.getElementById('legendDetail');
+  if(!rec || !box) return;
+  const dimDims = DIM_NAMES.map(n=>({name:n, short:n, pct: (rec.dims && rec.dims[n]) || 0}));
+  const sorted = [...dimDims].sort((a,b)=> b.pct - a.pct);
+  box.style.display = 'block';
+  box.className = 'box';
+  box.innerHTML = `
+    <div class="arch-head">👑 ${esc(rec.name)}${rec.legendTag ? ' · ' + esc(rec.legendTag) : ''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+      <div style="flex:0 0 330px;max-width:100%"><canvas id="legendRadar"></canvas></div>
+      <div style="flex:1;min-width:240px">
+        <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
+        <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
+        <p>强势属性：</p>
+        <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b> ${d.pct} 分：${dimPraise(d.name)}</li>`).join('')}</ul>
+        <p style="color:var(--mut);font-size:13px">进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b></p>
+      </div>
+    </div>
+    <div class="note" style="margin:8px 0 0">${esc(rec.legendEval || scoreTalk(rec.total))}</div>
+    <div class="row-btn"><button class="ghost" onclick="document.getElementById('legendDetail').style.display='none'">收起</button></div>
+  `;
+  drawRadar(dimDims, 'legendRadar');
+  box.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
 function updateNameWarn(){
@@ -1306,17 +1399,21 @@ async function enterPhase2(){
   const defFits = styleOnlyFits(DEF_ARCHETYPES, 'def');
   chosenOff = offFits[0];
   chosenDef = defFits[0];
+  // 双重身份：前两名契合度差距 ≤ 5 分则两者都算
+  const offDual = dualOf(offFits[0], offFits[1]);
   // 背景球星换成画像的代表球员：左进攻代表、右防守代表
   setBgPlayers(chosenOff.player.split('/')[0].trim(), chosenDef.player.split('/')[0].trim());
   const offList = CORE_OFF[chosenOff.key];
   const defList = CORE_DEF[chosenDef.key];
 
   document.getElementById('phase2Intro').innerHTML =
-    `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）· 副画像：${offFits[1].emoji} ${offFits[1].name}（${offFits[1].fit}%）<br>
-     防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）· 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）<br>
+    `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）` +
+    (offDual ? ` · ⚔️ <b>双重身份：${offDual.emoji} ${offDual.name}</b>（${offDual.fit}%，差距仅 ${offFits[0].fit - offDual.fit} 分）`
+             : ` · 副画像：${offFits[1].emoji} ${offFits[1].name}（${offFits[1].fit}%）`) +
+    `<br>防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）· 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）<br>
      下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道所有人共用的通用能力题；全部按你和水平相近的球友打球时的表现来选。`;
 
-  document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}`;
+  document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}` + (offDual ? `（双重身份：${offDual.name}）` : '');
   document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 12 题`;
   document.getElementById('defCoreTitle').textContent = `防守画像专属核心能力 · ${chosenDef.name}`;
   document.getElementById('defCoreHint').textContent = `按你的防守画像定制，共 8 题`;
@@ -1446,6 +1543,10 @@ async function generateReport(){
   const offSec = offFits.find(a=> a.key !== offMain.key) || offFits[1];
   const defMain = defFits.find(a=> a.key === chosenDef.key) || defFits[0];
   const defSec = defFits.find(a=> a.key !== defMain.key) || defFits[1];
+  const offDual = dualOf(offMain, offSec);
+  // 防守相对较弱（<72）时用弱化称呼（领防者 / 协防者 / 护框者 / 篮板手…）
+  const defWeak = defPct < 72;
+  const defDisplay = defWeak ? (defMain.weakName || defMain.name) : defMain.name;
 
   const offBars = offFits.slice(0, 3).map(a=>`<div class="bar role">
       <span class="nm">${a.emoji} ${a.name}</span>
@@ -1483,10 +1584,11 @@ async function generateReport(){
       <h3>✨ 综合点评</h3>
       <p><b>${scoreTalk(total)}</b></p>
       <p>你的常打球局是「${esc(scene)}」，所有分数都按这个圈子的相对水平来算。</p>
-      <p>进攻端你拿的是「${offMain.name}」的剧本，像 ${offFirst} 一样打球；防守端你是「${defMain.name}」，有 ${defFirst} 那股劲儿——你的球风就是：${offMain.name} + ${defMain.name}。</p>
+      <p>进攻端你拿的是「${offMain.name}」的剧本，像 ${offFirst} 一样打球${offDual ? `（同时还有 ${offDual.name} 的双重身份）` : ''}；防守端你是「${defDisplay}」，有 ${defFirst} 那股劲儿——你的球风就是：${offMain.name} + ${defDisplay}。</p>
       <p>六维里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
       <p>${rankLineOf(total)}</p>
     </div>`;
+  // 本段后面报告 HTML 里用到 defDisplay / offDual
 
   document.getElementById('reportBody').innerHTML = `
     <div class="scorebox">
@@ -1496,13 +1598,13 @@ async function generateReport(){
     <div class="persona">🎭 野球人设：${persona}</div>
     ${commentBox}
     <div class="box" style="margin-bottom:12px">
-      <div class="arch-head">进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）</div>
+      <div class="arch-head">进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）${offDual ? ' ⚔️ 双重身份' : ''}</div>
       <p>${offMain.desc}</p>
       <p style="color:var(--mut);font-size:13px">参考模板：${offMain.player}</p>
-      <p style="color:var(--mut);font-size:13px">副画像：${offSec.emoji} ${offSec.name}（契合度 ${offSec.fit}%）</p>
+      <p style="color:var(--mut);font-size:13px">${offDual ? `⚔️ 双重身份：${offDual.emoji} ${offDual.name}（契合度 ${offDual.fit}%，与主画像差距仅 ${Math.abs(offMain.fit - offDual.fit)} 分）` : `副画像：${offSec.emoji} ${offSec.name}（契合度 ${offSec.fit}%）`}</p>
     </div>
     <div class="box" style="margin-bottom:12px">
-      <div class="arch-head def">防守画像：${defMain.emoji} ${defMain.name}（契合度 ${defMain.fit}%）</div>
+      <div class="arch-head def">防守画像：${defMain.emoji} ${defDisplay}（契合度 ${defMain.fit}%）${defWeak ? ' · 弱化档' : ''}</div>
       <p>${defMain.desc}</p>
       <p style="color:var(--mut);font-size:13px">参考模板：${defMain.player}</p>
       <p style="color:var(--mut);font-size:13px">副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）</p>
@@ -1513,7 +1615,7 @@ async function generateReport(){
       <div class="bar role"><span class="nm">进攻核心（${chosenOff.name}）</span>
         <span class="track"><span class="fill" style="width:${offPct.toFixed(1)}%"></span></span>
         <span class="vl">${offPct.toFixed(0)}</span></div>
-      <div class="bar role"><span class="nm">防守核心（${chosenDef.name}）</span>
+      <div class="bar role"><span class="nm">防守核心（${defDisplay}）</span>
         <span class="track"><span class="fill" style="width:${defPct.toFixed(1)}%"></span></span>
         <span class="vl">${defPct.toFixed(0)}</span></div>
       <div class="bar role"><span class="nm">通用能力</span>
@@ -1562,7 +1664,8 @@ async function generateReport(){
   const rec = {
     name: info.name, scene: info.scene || '',
     offKey: chosenOff.key, offName: offMain.name, offEmoji: offMain.emoji, offFit: offMain.fit,
-    defKey: chosenDef.key, defName: defMain.name, defEmoji: defMain.emoji, defFit: defMain.fit,
+    offDualName: offDual ? offDual.name : '', offDualEmoji: offDual ? offDual.emoji : '',
+    defKey: chosenDef.key, defName: defDisplay, defEmoji: defMain.emoji, defFit: defMain.fit,
     offPct: Math.round(offPct), defPct: Math.round(defPct), genPct: Math.round(genPct),
     total: +total.toFixed(1),
     dims: dims.reduce((o,d)=>{ o[d.name] = Math.round(d.pct); return o; }, {}),
@@ -1581,10 +1684,12 @@ async function generateReport(){
 }
 
 /* ============ 雷达图 ============ */
-function drawRadar(dims){
-  const c = document.getElementById('radar');
-  const wrapW = document.getElementById('radarWrap').clientWidth || 460;
-  const W = Math.min(460, wrapW);
+function drawRadar(dims, canvasId){
+  const c = document.getElementById(canvasId || 'radar');
+  const wrapEl = c.parentElement;
+  const wrapW = (wrapEl && wrapEl.clientWidth) || 420;
+  const maxW = canvasId ? 330 : 460;
+  const W = Math.min(maxW, wrapW);
   const H = Math.round(W * 0.9);
   const dpr = window.devicePixelRatio || 1;
   c.width = W * dpr; c.height = H * dpr;
@@ -1671,16 +1776,20 @@ function buildText(o){
   L.push('');
   L.push('—— 综合点评 ——');
   L.push(scoreTalk(total));
-  L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}），防守端你是「${defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
+  L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}）${offFits && offMain && offSec && Math.abs(offMain.fit - offSec.fit) <= 5 ? '（双重身份：' + offSec.name + '）' : ''}，防守端你是「${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
   L.push(`六维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
   L.push(rankLineOf(total));
   L.push('');
   L.push('—— 打球画像 ——');
+  const offDualT = dualOf(offMain, offSec);
+  const defWeakT = defPct < 72;
+  const defDisplayT = defWeakT ? (defMain.weakName || defMain.name) : defMain.name;
   L.push(`进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）`);
-  L.push(`进攻副画像：${offSec.emoji} ${offSec.name}（契合度 ${offSec.fit}%）`);
+  if(offDualT) L.push(`进攻双重身份：${offDualT.emoji} ${offDualT.name}（契合度 ${offDualT.fit}%）`);
+  else L.push(`进攻副画像：${offSec.emoji} ${offSec.name}（契合度 ${offSec.fit}%）`);
   L.push(`进攻模板：${offMain.player}`);
   L.push(offMain.desc);
-  L.push(`防守画像：${defMain.emoji} ${defMain.name}（契合度 ${defMain.fit}%）`);
+  L.push(`防守画像：${defMain.emoji} ${defDisplayT}（契合度 ${defMain.fit}%${defWeakT ? '，弱化档' : ''}）`);
   L.push(`防守副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）`);
   L.push(`防守模板：${defMain.player}`);
   L.push(defMain.desc);
@@ -1689,7 +1798,7 @@ function buildText(o){
   L.push('');
   L.push('—— 能力总览 ——');
   L.push(`进攻核心（${chosenOff.name}）：${offPct.toFixed(0)}`);
-  L.push(`防守核心（${chosenDef.name}）：${defPct.toFixed(0)}`);
+  L.push(`防守核心（${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}）：${defPct.toFixed(0)}`);
   L.push(`通用能力：${genPct.toFixed(0)}`);
   dims.forEach(r=> L.push(`${r.name}：${r.pct.toFixed(0)}`));
   L.push('');
@@ -1779,9 +1888,13 @@ document.getElementById('importFile').addEventListener('change', e=>{
 });
 document.getElementById('clearBtn').addEventListener('click', clearRecords);
 document.getElementById('recordsBody').addEventListener('click', e=>{
+  const lgRow = e.target.closest('.rec-legend');
+  if(lgRow){ showLegendDetail(lgRow.dataset.name); return; }
   const btn = e.target.closest('.rec-del');
   if(!btn) return;
   const name = btn.dataset.name;
+  const cur = findRecord(normName(name));
+  if(cur && cur.legend){ alert('传奇标杆记录不可删除'); return; }
   if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个昵称可以重新测。`)) deleteRecordDirect(name);
 });
 document.getElementById('cloudBtn').addEventListener('click', refreshFromCloud);
