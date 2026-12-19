@@ -173,6 +173,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
     <h2>你的昵称</h2>
     <p class="hint">单独填写：必填且唯一，一个昵称只能测一次，测完自动存档并显示在榜单上</p>
     <div class="field"><label>昵称</label><input id="f_name" type="text" maxlength="20" placeholder="输入你的昵称（如 张三）"></div>
+    <div id="nameWarn" class="hint" style="color:#e5484d;margin:8px 0 0;display:none"></div>
   </section>
 
   <section class="card">
@@ -1113,6 +1114,7 @@ async function refreshFromCloud(){
 }
 
 function renderRecords(){
+  updateNameWarn();
   const list = loadRecords().slice().sort((a,b)=> b.total - a.total);
   const el = document.getElementById('recordsBody');
   if(!list.length){ el.innerHTML = '<p class="hint" style="margin:0">还没有人测过，来做第一个。</p>'; return; }
@@ -1153,6 +1155,18 @@ async function deleteRecordDirect(name){
   saveRecords(local);
   renderRecords();
   setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
+}
+
+function updateNameWarn(){
+  const el = document.getElementById('nameWarn');
+  if(!el) return;
+  const nm = normName((document.getElementById('f_name') || {}).value || '');
+  if(nm && findRecord(nm)){
+    el.textContent = '⚠ 这个昵称已经有人用过啦（一个昵称只能测一次），换一个吧；删掉榜单那条也能重新测';
+    el.style.display = '';
+  } else {
+    el.style.display = 'none';
+  }
 }
 
 function checkName(){
@@ -1752,6 +1766,7 @@ function fallback(text, done){
 
 /* ============ 按钮绑定 ============ */
 renderRecords();
+document.getElementById('f_name').addEventListener('input', updateNameWarn);
 setBgPlayers('迈克尔·乔丹', '勒布朗·詹姆斯');
 document.getElementById('exportBtn').addEventListener('click', exportRecords);
 document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
