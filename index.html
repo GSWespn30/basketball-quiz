@@ -18,13 +18,15 @@ body{
   line-height:1.55; font-size:15px;
 }
 .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 18px 120px}
-.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:196px;opacity:.16;pointer-events:none;user-select:none;transition:opacity .4s}
-.bg-player.left{left:26px}
-.bg-player.right{right:26px}
-.bg-player svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 18px rgba(0,0,0,.35))}
-.bg-player .bp-name{text-align:center;font-size:15px;font-weight:800;letter-spacing:2px;margin-top:2px;color:var(--txt)}
+.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:210px;opacity:.26;pointer-events:none;user-select:none;transition:opacity .4s}
+.bg-player.left{left:22px}
+.bg-player.right{right:22px}
+.bg-player .bp-img{width:100%;height:auto;display:block;border-radius:18px;filter:grayscale(1) contrast(1.05);border:1px solid rgba(255,255,255,.08);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.95) 0%, rgba(0,0,0,1) 62%, rgba(0,0,0,.2) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.95) 0%, rgba(0,0,0,1) 62%, rgba(0,0,0,.2) 100%);}
+.bg-player .bp-name{text-align:center;font-size:15px;font-weight:800;letter-spacing:2px;margin-top:6px;color:var(--txt)}
 .bg-player .bp-en{text-align:center;font-size:10px;letter-spacing:1.5px;color:var(--mut);margin-top:1px}
-@media(max-width:1180px){.bg-player{width:140px;opacity:.12}}
+@media(max-width:1180px){.bg-player{width:150px;opacity:.18}}
 @media(max-width:1020px){.bg-player{display:none}}
 header{margin-bottom:22px}
 header h1{margin:0 0 8px;font-size:28px;letter-spacing:.5px}
@@ -241,7 +243,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
     </div>
   </section>
 
-  <footer>D 老师出品 · 题项参考 Special Olympics 六域行为锚定评估 / AAHPERD 技能测试组 / 无位置篮球攻防角色分类（ESPN、EuroLeague、ACM）· 所有评分均为同龄野球球友之间的相对水平 · 分数仅供拆解参考</footer>
+  <footer>D 老师出品 · 题项参考 Special Olympics 六域行为锚定评估 / AAHPERD 技能测试组 / 无位置篮球攻防角色分类（ESPN、EuroLeague、ACM）· 球员照片来自 Wikimedia Commons（遵循各自 CC 授权，出处见 players/credits.json）· 所有评分均为同龄野球球友之间的相对水平</footer>
 </div>
 
 <script>
@@ -252,38 +254,33 @@ const M = (t, dim, o) => ({ t, dim, tag:'meas', o });
 const SHOTS10 = [['0–2 个',1],['3–4 个',2],['5–6 个',3],['7–8 个',4],['9–10 个',5]];
 const SHOTS3  = [['0–1 个',1],['2 个',2],['3–4 个',3],['5–6 个',4],['7 个及以上',5]];
 
-/* ============ 两侧背景球星（SVG 球衣剪影，低透明度） ============ */
+/* ============ 两侧背景球星（真实照片，来自 Wikimedia Commons，低透明度） ============ */
 const PLAYER_ART = {
-  '迈克尔·乔丹': {num:'23', en:'MICHAEL JORDAN', c1:'#c8102e', c2:'#1d1d1f'},
-  '勒布朗·詹姆斯': {num:'23', en:'LEBRON JAMES', c1:'#552583', c2:'#fdb927'},
-  '克莱·汤普森': {num:'11', en:'KLAY THOMPSON', c1:'#1d428a', c2:'#ffc72c'},
-  '卢卡·东契奇': {num:'77', en:'LUKA DONCIC', c1:'#552583', c2:'#fdb927'},
-  '韦德': {num:'3', en:'DWYANE WADE', c1:'#98002e', c2:'#f9a01b'},
-  '德拉蒙德·格林': {num:'23', en:'DRAYMOND GREEN', c1:'#1d428a', c2:'#ffc72c'},
-  '凯文·杜兰特': {num:'35', en:'KEVIN DURANT', c1:'#e56020', c2:'#1d1160'},
-  '霍福德': {num:'15', en:'AL HORFORD', c1:'#007a33', c2:'#ba9653'},
-  '戈贝尔': {num:'27', en:'RUDY GOBERT', c1:'#0c2340', c2:'#78be20'},
-  '伊戈达拉': {num:'9', en:'ANDRE IGUODALA', c1:'#1d428a', c2:'#ffc72c'},
-  '帕特里克·贝弗利': {num:'21', en:'PATRICK BEVERLEY', c1:'#1d428a', c2:'#c4ced4'},
-  'OG·阿奴诺比': {num:'8', en:'OG ANUNOBY', c1:'#006bb6', c2:'#f58426'},
-  '鲁迪·戈贝尔': {num:'27', en:'RUDY GOBERT', c1:'#0c2340', c2:'#78be20'},
-  'PJ·塔克': {num:'17', en:'P.J. TUCKER', c1:'#ce1141', c2:'#111111'},
-  '丹尼斯·罗德曼': {num:'91', en:'DENNIS RODMAN', c1:'#ce1141', c2:'#111111'},
-  '科比·布莱恩特': {num:'24', en:'KOBE BRYANT', c1:'#552583', c2:'#fdb927'},
-  '约翰·斯托克顿': {num:'12', en:'JOHN STOCKTON', c1:'#002b5c', c2:'#f9a01b'},
-  '克里斯·保罗': {num:'3', en:'CHRIS PAUL', c1:'#002d62', c2:'#e56020'},
-  '威尔特·张伯伦': {num:'13', en:'WILT CHAMBERLAIN', c1:'#006bb6', c2:'#ffc72c'},
-  '沙奎尔·奥尼尔': {num:'34', en:"SHAQUILLE O'NEAL", c1:'#552583', c2:'#fdb927'}
+  '迈克尔·乔丹': {en:'MICHAEL JORDAN', img:'players/jordan.jpg'},
+  '勒布朗·詹姆斯': {en:'LEBRON JAMES', img:'players/lebron.jpg'},
+  '克莱·汤普森': {en:'KLAY THOMPSON', img:'players/klay.jpg'},
+  '卢卡·东契奇': {en:'LUKA DONCIC', img:'players/luka.jpg'},
+  '韦德': {en:'DWYANE WADE', img:'players/wade.jpg'},
+  '德拉蒙德·格林': {en:'DRAYMOND GREEN', img:'players/draymond.jpg'},
+  '凯文·杜兰特': {en:'KEVIN DURANT', img:'players/durant.jpg'},
+  '霍福德': {en:'AL HORFORD', img:'players/horford.jpg'},
+  '戈贝尔': {en:'RUDY GOBERT', img:'players/gobert.jpg'},
+  '鲁迪·戈贝尔': {en:'RUDY GOBERT', img:'players/gobert.jpg'},
+  '伊戈达拉': {en:'ANDRE IGUODALA', img:'players/iguodala.jpg'},
+  '帕特里克·贝弗利': {en:'PATRICK BEVERLEY', img:'players/beverley.jpg'},
+  'OG·阿奴诺比': {en:'OG ANUNOBY', img:'players/anunoby.jpg'},
+  'PJ·塔克': {en:'P.J. TUCKER', img:'players/tucker.jpg'},
+  '丹尼斯·罗德曼': {en:'DENNIS RODMAN', img:'players/rodman.jpg'},
+  '科比·布莱恩特': {en:'KOBE BRYANT', img:'players/kobe.jpg'},
+  '约翰·斯托克顿': {en:'JOHN STOCKTON', img:'players/stockton.jpg'},
+  '克里斯·保罗': {en:'CHRIS PAUL', img:'players/cp3.jpg'},
+  '威尔特·张伯伦': {en:'WILT CHAMBERLAIN', img:'players/wilt.jpg'},
+  '沙奎尔·奥尼尔': {en:"SHAQUILLE O'NEAL", img:'players/shaq.jpg'}
 };
 function playerArtHTML(name){
-  const p = PLAYER_ART[name] || {num:'', en:name, c1:'#3a4152', c2:'#cfd4de'};
-  return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="100" cy="34" r="20" fill="${p.c1}"/>
-    <path d="M72 56 L88 51 Q100 66 112 51 L128 56 L158 102 L134 116 L126 100 L126 288 L74 288 L74 100 L66 116 L42 102 Z" fill="${p.c1}"/>
-    <text x="100" y="185" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="56" font-weight="900" fill="${p.c2}">${p.num}</text>
-  </svg>
-  <div class="bp-name">${name}</div>
-  <div class="bp-en">${p.en}</div>`;
+  const p = PLAYER_ART[name] || {en:'', img:''};
+  return (p.img ? `<img class="bp-img" src="${p.img}" alt="${name}" draggable="false" loading="lazy">` : '') +
+    `<div class="bp-name">${name}</div><div class="bp-en">${p.en}</div>`;
 }
 function setBgPlayers(left, right){
   const L = document.getElementById('bgLeft'), R = document.getElementById('bgRight');
