@@ -132,7 +132,7 @@ canvas{max-width:100%}
 .bar.role .vl{width:46px}
 .big-q{font-size:14px;margin:6px 0 0}
 .big-q b{color:var(--acc2)}
-.rec-row{display:grid;grid-template-columns:1.1fr 1.5fr 1.5fr .55fr .55fr .55fr .65fr 1fr;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;min-width:640px}
+.rec-row{display:grid;grid-template-columns:1.1fr 1.5fr 1.5fr .6fr .6fr .6fr .7fr;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;min-width:560px}
 .rec-head{color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}
 .rec-name{font-weight:700}
 .rec-total{font-weight:800;color:var(--acc)}
@@ -773,7 +773,7 @@ function normalizeRec(r){
     offKey: r.offKey || '', offName: String(r.offName || '—'), offEmoji: r.offEmoji || '', offFit: num(r.offFit),
     defKey: r.defKey || '', defName: String(r.defName || '—'), defEmoji: r.defEmoji || '', defFit: num(r.defFit),
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
-    total: +total.toFixed(1), tier: String(r.tier || '—'),
+    total: +total.toFixed(1),
     dims: (r.dims && typeof r.dims === 'object') ? r.dims : {},
     ts: isFinite(Number(r.ts)) ? Number(r.ts) : Date.now()
   };
@@ -883,14 +883,14 @@ function renderRecords(){
   const el = document.getElementById('recordsBody');
   if(!list.length){ el.innerHTML = '<p class="hint" style="margin:0">还没有人测过，来做第一个。</p>'; return; }
   let html = `<div style="overflow-x:auto"><div class="rec-row rec-head">
-    <span>名字</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>段位</span></div>`;
+    <span>名字</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span></div>`;
   list.forEach(r=>{
     html += `<div class="rec-row">
       <span class="rec-name">${esc(r.name)}</span>
       <span>${r.offEmoji || ''} ${esc(r.offName)}</span>
       <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
       <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
-      <span class="rec-total">${r.total}</span><span>${esc(r.tier)}</span>
+      <span class="rec-total">${r.total}</span>
     </div>`;
   });
   html += '</div>';
@@ -916,7 +916,7 @@ function showExistingRecord(rec){
       <div class="arch-head">${esc(rec.name)} 的存档</div>
       <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}（契合度 ${rec.offFit}%）</p>
       <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}（契合度 ${rec.defFit}%）</p>
-      <p>进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b>【${esc(rec.tier)}】</p>
+      <p>进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b></p>
       <p style="color:var(--mut);font-size:12px">测试时间：${new Date(rec.ts).toLocaleString()}</p>
     </div>`;
   rep.classList.add('show');
@@ -1058,11 +1058,17 @@ async function enterPhase2(){
   document.getElementById('phase2').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
-/* ============ 计分 ============ */
+/* ============ 计分（评分上调：选项 1–5 分 → 20 / 45 / 68 / 86 / 100 分，中间值线性插值） ============ */
+const PCT_MAP = [0, 20, 45, 68, 86, 100];
+function scoreToPct(avg){
+  const lo = Math.max(1, Math.min(5, Math.floor(avg)));
+  const hi = Math.min(5, lo + 1);
+  return PCT_MAP[lo] + (avg - lo) * (PCT_MAP[hi] - PCT_MAP[lo]);
+}
 function ptsOf(list, prefix){
   let sum = 0;
   list.forEach((q, i)=>{ sum += answers[`${prefix}${i}`].score; });
-  return (sum / list.length - 1) / 4 * 100;
+  return scoreToPct(sum / list.length);
 }
 
 function computeAll(){
@@ -1081,20 +1087,9 @@ function computeAll(){
   addDim(offList, 'o'); addDim(defList, 'd'); addDim(GENERAL, 'g');
   const dims = ['进攻','防守','意识','身体素质'].map(n=>({
     name: n, short: n === '身体素质' ? '身体' : n,
-    pct: dimCnt[n] ? (dimSum[n] / dimCnt[n] - 1) / 4 * 100 : 0
+    pct: dimCnt[n] ? scoreToPct(dimSum[n] / dimCnt[n]) : 0
   }));
   return { offList, defList, offPct, defPct, genPct, total, dims };
-}
-
-function tierOf(p){
-  if(p < 20)  return {name:'刚买的球', desc:'你目前的主要贡献是凑人数。没关系，每个传奇都有一个尴尬的开局。'};
-  if(p < 35)  return {name:'野球场新兵', desc:'气氛组组长，喊得响、打得少。基本功先从运球和罚球练起。'};
-  if(p < 50)  return {name:'野球场青铜', desc:'半场能混，强度一上来就露底。练出左手和稳定中投就能升段。'};
-  if(p < 64)  return {name:'野球场白银', desc:'有一两把刷子，队伍里的稳定轮换。再打磨短板就能当主力。'};
-  if(p < 75)  return {name:'野球场黄金', desc:'半场大腿，野球场小有名气，谁都想跟你一队。'};
-  if(p < 85)  return {name:'院队 / 校队水平', desc:'放野球场属于降维打击。这个段位拼的是细节和体能分配。'};
-  if(p < 93)  return {name:'校队首发 / 半职业苗子', desc:'已经是认真练球的人了，身体和技术都在线。'};
-  return {name:'准职业 / 职业', desc:'你最好没在谦虚。这份问卷已经拦不住你了。'};
 }
 
 function extremesOf(offList, defList){
@@ -1154,7 +1149,6 @@ async function generateReport(){
   }
 
   const { offPct, defPct, genPct, total, dims } = computeAll();
-  const tier = tierOf(total);
   const info = getInfo();
   const sortedDims = [...dims].sort((a,b)=> b.pct - a.pct);
   const top = sortedDims[0], low = sortedDims[sortedDims.length-1];
@@ -1199,9 +1193,7 @@ async function generateReport(){
   document.getElementById('reportBody').innerHTML = `
     <div class="scorebox">
       <div class="big">${total.toFixed(1)}</div>
-      <div class="of">/ 100 分（进攻核心 30% + 防守核心 30% + 通用能力 40%，相对水平）</div>
-      <div class="tier">${tier.name}</div>
-      <div class="tierdesc">${tier.desc}</div>
+      <div class="of">/ 100 分（进攻核心 30% + 防守核心 30% + 通用能力 40%，水平相近球友之间的相对水平）</div>
     </div>
     <div class="persona">🎭 野球人设：${persona}</div>
     <div class="box" style="margin-bottom:12px">
@@ -1263,7 +1255,7 @@ async function generateReport(){
   report.classList.add('show');
   drawRadar(dims);
 
-  reportText = buildText({ offList, defList, offPct, defPct, genPct, total, tier, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims });
+  reportText = buildText({ offList, defList, offPct, defPct, genPct, total, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims });
   document.getElementById('copy').onclick = ()=> copyText(reportText);
   document.getElementById('redo').onclick = ()=> location.reload();
 
@@ -1273,7 +1265,7 @@ async function generateReport(){
     offKey: chosenOff.key, offName: offMain.name, offEmoji: offMain.emoji, offFit: offMain.fit,
     defKey: chosenDef.key, defName: defMain.name, defEmoji: defMain.emoji, defFit: defMain.fit,
     offPct: Math.round(offPct), defPct: Math.round(defPct), genPct: Math.round(genPct),
-    total: +total.toFixed(1), tier: tier.name,
+    total: +total.toFixed(1),
     dims: dims.reduce((o,d)=>{ o[d.name] = Math.round(d.pct); return o; }, {}),
     ts: Date.now()
   };
@@ -1368,15 +1360,14 @@ function drawRadar(dims){
 
 /* ============ 文本报告 ============ */
 function buildText(o){
-  const { offList, defList, offPct, defPct, genPct, total, tier, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims } = o;
+  const { offList, defList, offPct, defPct, genPct, total, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims } = o;
   const L = [];
   L.push('【篮球水平测评 · D老师出品】');
   L.push('');
   L.push('—— 基本信息 ——');
   L.push(`名字 ${info.name || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
   L.push('');
-  L.push(`—— 总分 ${total.toFixed(1)} / 100 ——【${tier.name}】（相对水平：和水平相近的球友打球时）`);
-  L.push(tier.desc);
+  L.push(`—— 综合得分 ${total.toFixed(1)} / 100（水平相近球友之间的相对水平）——`);
   L.push(`🎭 野球人设：${persona}`);
   L.push('');
   L.push('—— 打球画像 ——');
