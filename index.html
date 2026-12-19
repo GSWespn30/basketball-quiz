@@ -253,7 +253,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 
   <section class="card" id="recordsCard">
     <h2>🏆 已测名单（云端共享）</h2>
-    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）；点击任意一行可查看三维雷达图与优势特点。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
+    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）；点击任意一行可查看三维雷达图与优势特点。级别按所选「常打球局」场景的分数线判定：随便玩玩 45/75/88/95 · 班级比赛 35/65/80/90 · 学院院队 20/45/65/78。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
     <div id="legendDetail" style="display:none;margin-top:12px"></div>
@@ -898,12 +898,20 @@ function dimPraise(n){
     '身体素质':'身体就是你的本钱：力量、速度、体能都在线，打到最后一节照样生猛。'
   })[n] || '';
 }
-function levelOf(p){
-  if(p < 35) return {name:'刚买篮球', desc:'球刚到手，先把运球、上篮这些基本功练熟。'};
-  if(p < 65) return {name:'班内打打', desc:'班内友谊局能上场打两下，强度一上来还顶不住。'};
-  if(p < 80) return {name:'班赛主力', desc:'已过 65 分线——班赛里稳稳的主力，再冲 80 分线就是「院队之下」。'};
-  if(p < 90) return {name:'院队之下', desc:'已过 80 分线——离院队只差一步，90 分线就是「院队水平」。'};
-  return {name:'院队水平', desc:'已过 90 分线——站在院队水平线上，拼的是细节和稳定性。'};
+/* 常打球局场景分数线：场景越强，同样分数含金量越高 → 分数线越低 */
+const SCENE_RULES = {
+  '随便玩玩': { lines: [45, 75, 88, 95], note: '随便玩玩场景：强度低，分数线整体更高（45 / 75 / 88 / 95）' },
+  '班级比赛': { lines: [35, 65, 80, 90], note: '班级比赛场景：基准线（35 / 65 / 80 / 90）' },
+  '学院院队': { lines: [20, 45, 65, 78], note: '学院院队场景：强度高，分数线整体更低（20 / 45 / 65 / 78）' }
+};
+function levelOf(p, scene){
+  const rule = SCENE_RULES[scene] || SCENE_RULES['班级比赛'];
+  const [a, b, c, d] = rule.lines;
+  if(p < a) return {name:'刚买篮球', desc:`还没过第一条线（${a} 分）——先把运球、上篮这些基本功练熟。`};
+  if(p < b) return {name:'班内打打', desc:`已过 ${a} 分线——班内友谊局能上场打两下，再冲 ${b} 分线就是「班赛主力」。`};
+  if(p < c) return {name:'班赛主力', desc:`已过 ${b} 分线——班赛里稳稳的主力，再冲 ${c} 分线就是「院队之下」。`};
+  if(p < d) return {name:'院队之下', desc:`已过 ${c} 分线——离院队只差一步，再冲 ${d} 分线就是「院队水平」。`};
+  return {name:'院队水平', desc:`已过 ${d} 分线——站在院队水平线上，拼的是细节和稳定性。`};
 }
 
 /* 更详细的画像描述（个人报告 + 末尾全画像图鉴共用） */
@@ -1072,7 +1080,7 @@ function normalizeRec(r){
     offDualName: String(r.offDualName || ''), offDualEmoji: String(r.offDualEmoji || ''),
     defKey: r.defKey || '', defName: String(r.defName || '—'), defEmoji: r.defEmoji || '', defFit: num(r.defFit),
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
-    total: +total.toFixed(1), level: String(r.level || levelOf(total).name),
+    total: +total.toFixed(1), level: levelOf(total, r.scene).name,
     dims: (r.dims && typeof r.dims === 'object') ? r.dims : {},
     radars: (r.radars && typeof r.radars === 'object') ? r.radars : null,
     ts: isFinite(Number(r.ts)) ? Number(r.ts) : Date.now()
@@ -1227,7 +1235,7 @@ function renderRecords(){
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
         <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
-        <span style="color:var(--acc2)">${esc(r.level || levelOf(r.total).name)}</span>
+        <span style="color:var(--acc2)">${esc(levelOf(r.total, r.scene).name)}</span>
         <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
       </div>`;
     });
@@ -1288,7 +1296,7 @@ function showLegendDetail(name){
     <div>
       <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
       <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
-      ${rec.legend ? '' : `<p>🎖 级别：<b>${esc(rec.level || levelOf(rec.total).name)}</b></p>`}
+      ${rec.legend ? '' : `<p>🎖 级别（按「${esc(rec.scene || '班级比赛')}」场景标准）：<b>${esc(levelOf(rec.total, rec.scene).name)}</b></p>`}
       <p>强势属性 / 特点评分：</p>
       <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b>：${dimPraise(d.name)}</li>`).join('')}</ul>
     </div>
@@ -1712,9 +1720,9 @@ async function generateReport(){
   }
 
   const { offPct, defPct, genPct, total, dims, dims6 } = computeAll();
-  const lvl = levelOf(total);
-  const radars = buildRadars();
   const info = getInfo();
+  const lvl = levelOf(total, info.scene);
+  const radars = buildRadars();
   const sortedDims = [...dims].sort((a,b)=> b.pct - a.pct);
   const top = sortedDims[0], low = sortedDims[sortedDims.length-1];
   const persona = `${PERSONA_TOP[top.name]} · ${PERSONA_LOW[low.name]}`;
@@ -1776,7 +1784,7 @@ async function generateReport(){
       <p>【防守画像】你是「${defDisplay}」，有 ${defFirst} 那股劲儿。${defMain.desc}</p>
       <p style="color:var(--mut);font-size:13px">${DESC_LONG[defMain.key] || ''}</p>
       <p>三维雷达里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
-      <p>🎖 当前级别：<b>${lvl.name}</b> · ${lvl.desc}</p>
+      <p>🎖 当前级别（按「${esc(scene)}」场景标准）：<b>${lvl.name}</b> · ${lvl.desc}</p>
     </div>`;
   // 本段后面报告 HTML 里用到 defDisplay / offDual
 
@@ -1979,14 +1987,14 @@ function buildText(o){
   L.push('—— 基本信息 ——');
   L.push(`昵称 ${info.name || '—'} / 常打球局 ${info.scene || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
   L.push('');
-  L.push(`—— 综合得分 ${total.toFixed(1)} / 100 ——【${levelOf(total).name}】（水平相近球友之间的相对水平）——`);
+  L.push(`—— 综合得分 ${total.toFixed(1)} / 100 ——【${levelOf(total, info.scene).name}】（「${info.scene || '班级比赛'}」场景标准）——`);
   L.push(`🎭 野球人设：${persona}`);
   L.push('');
   L.push('—— 综合点评 ——');
   L.push(scoreTalk(total));
   L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}）${offFits && offMain && offSec && Math.abs(offMain.fit - offSec.fit) <= 5 ? '（双重身份：' + offSec.name + '）' : ''}，防守端你是「${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
   L.push(`三维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
-  L.push(`🎖 级别：${levelOf(total).name} · ${levelOf(total).desc}`);
+  L.push(`🎖 级别（按「${info.scene || '班级比赛'}」场景标准）：${levelOf(total, info.scene).name} · ${levelOf(total, info.scene).desc}`);
   L.push('');
   L.push('—— 打球画像 ——');
   const offDualT = dualOf(offMain, offSec);
