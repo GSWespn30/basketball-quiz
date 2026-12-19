@@ -165,6 +165,11 @@ canvas{max-width:100%}
 .shoot-wrap input{width:88px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;font-size:15px;outline:none;font-family:inherit}
 .shoot-wrap input:focus{border-color:var(--acc)}
 
+.radars3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0 4px}
+.radar-card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 6px 4px}
+.radar-card h4{margin:0 0 2px;font-size:13px;color:var(--acc2);text-align:center;letter-spacing:1px}
+.radar-wrap{width:100%;display:flex;justify-content:center}
+
 .note{
   color:var(--mut);font-size:13px;border-left:3px solid var(--acc);
   padding:8px 14px;background:rgba(255,122,26,.05);border-radius:0 10px 10px 0;margin:16px 0;
@@ -846,7 +851,7 @@ const CORE_DEF = {
 };
 
 /* ============ 通用能力 15 题（所有画像共用） ============ */
-const GENERAL = [
+const GENERAL_BASE = [
   {t:'立定跳远（cm）', dim:'力量', tag:'meas', type:'slider', min:150, max:280, step:1, unit:'cm'},
   {t:'坐位体前屈（cm）', dim:'体能', tag:'meas', type:'slider', min:-10, max:25, step:1, unit:'cm'},
   {t:'1000 米跑（秒）', dim:'体能', tag:'meas', type:'slider', min:200, max:330, step:1, unit:'秒', invert:true},
@@ -856,13 +861,9 @@ const GENERAL = [
   {t:'一分半两分球自投自抢（90 秒，填出手 / 命中数）', dim:'进攻', tag:'meas', type:'shoot'},
   T('全场折返跑上篮 · 速度','速度','60 秒以上','50–60 秒','42–50 秒','35–42 秒','35 秒以内'),
   {t:'全场折返跑上篮 · 稳定性', dim:'进攻', tag:'self', o:[['上篮经常不进 / 丢球',1],['偶有失误但基本能完成',3],['左右手都稳，几乎不失误',5]]},
-  T('篮球课实战水平','进攻','基本不上场，只是凑数','能上场但存在感很低','班级常规轮换','班级主力','统治班级比赛 / 院队苗子'),
-  T('运球时抬头观察（行进间运球视野）','进攻','低头看球，一被逼就丢','能运但眼睛离不开球','偶尔能抬头看一下','能抬头观察防守和队友','运球全速也能眼观六路'),
-  T('读懂对手习惯（惯用手 / 投篮热区 / 突破方向）','意识','从来不看对手','偶尔注意到','能看出对手惯用手','能记住对手习惯并针对','一眼看穿对手套路'),
-  T('规则理解与运用（走步 / 二次运球 / 三秒 / 阻挡犯规）','意识','经常被吹还一脸懵','知道基本规则但常犯','基本懂规则','懂规则还会利用规则','规则活字典，还能提醒队友'),
-  T('知道自己优缺点并调整打法','意识','从不反思','知道自己不擅长什么','知道优缺点','会根据对手调整打法','清楚自己的定位并扬长避短'),
-  T('接球前先观察队友与防守站位','意识','拿到球才看','接球后现找队友','接球前会瞟一眼','接球前就能看清局势','接球前已想好下一步')
+  T('篮球课实战水平','进攻','基本不上场，只是凑数','能上场但存在感很低','班级常规轮换','班级主力','统治班级比赛 / 院队苗子')
 ];
+let GENERAL = GENERAL_BASE.slice();
 
 /* ============ 野球人设 & 训练处方 ============ */
 const PERSONA_TOP = {
@@ -898,11 +899,11 @@ function dimPraise(n){
   })[n] || '';
 }
 function levelOf(p){
-  if(p < 30) return {name:'刚买篮球', desc:'球刚到手，先把运球、上篮这些基本功练熟。'};
-  if(p < 48) return {name:'班内打打', desc:'班内友谊局能上场打两下，强度一上来还顶不住。'};
-  if(p < 72) return {name:'班赛主力', desc:'班赛里稳稳的主力，再打磨一下短板就能进院队视野。'};
-  if(p < 84) return {name:'院队之下', desc:'离院队只差一口气，校内的强度基本吃得消。'};
-  return {name:'院队水平', desc:'已经站在院队水平线上，拼的是细节和稳定性。'};
+  if(p < 35) return {name:'刚买篮球', desc:'球刚到手，先把运球、上篮这些基本功练熟。'};
+  if(p < 65) return {name:'班内打打', desc:'班内友谊局能上场打两下，强度一上来还顶不住。'};
+  if(p < 80) return {name:'班赛主力', desc:'已过 65 分线——班赛里稳稳的主力，再冲 80 分线就是「院队之下」。'};
+  if(p < 90) return {name:'院队之下', desc:'已过 80 分线——离院队只差一步，90 分线就是「院队水平」。'};
+  return {name:'院队水平', desc:'已过 90 分线——站在院队水平线上，拼的是细节和稳定性。'};
 }
 
 /* 更详细的画像描述（个人报告 + 末尾全画像图鉴共用） */
@@ -1073,6 +1074,7 @@ function normalizeRec(r){
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
     total: +total.toFixed(1), level: String(r.level || levelOf(total).name),
     dims: (r.dims && typeof r.dims === 'object') ? r.dims : {},
+    radars: (r.radars && typeof r.radars === 'object') ? r.radars : null,
     ts: isFinite(Number(r.ts)) ? Number(r.ts) : Date.now()
   };
 }
@@ -1270,24 +1272,36 @@ function showLegendDetail(name){
   if(!rec || !box) return;
   const dimDims = recordDims3(rec);
   const sorted = [...dimDims].sort((a,b)=> b.pct - a.pct);
+  const has3 = rec.radars && Array.isArray(rec.radars.off);
+  const radarHTML = has3
+    ? `<div class="radars3" style="margin:8px 0">
+         <div class="radar-card"><h4>进攻雷达</h4><div class="radar-wrap"><canvas id="legendRadarO"></canvas></div></div>
+         <div class="radar-card"><h4>防守雷达</h4><div class="radar-wrap"><canvas id="legendRadarD"></canvas></div></div>
+         <div class="radar-card"><h4>身体素质雷达</h4><div class="radar-wrap"><canvas id="legendRadarP"></canvas></div></div>
+       </div>`
+    : `<div style="margin:8px 0"><canvas id="legendRadar"></canvas></div>`;
   box.style.display = 'block';
   box.className = 'box';
   box.innerHTML = `
-    <div class="arch-head">👑 ${esc(rec.name)}${rec.legendTag ? ' · ' + esc(rec.legendTag) : ''}</div>
-    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
-      <div style="flex:0 0 330px;max-width:100%"><canvas id="legendRadar"></canvas></div>
-      <div style="flex:1;min-width:240px">
-        <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
-        <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
-        ${rec.legend ? '' : `<p>🎖 级别：<b>${esc(rec.level || levelOf(rec.total).name)}</b></p>`}
-        <p>强势属性 / 特点评分：</p>
-        <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b>：${dimPraise(d.name)}</li>`).join('')}</ul>
-      </div>
+    <div class="arch-head">${rec.legend ? '👑 ' : ''}${esc(rec.name)}${rec.legendTag ? ' · ' + esc(rec.legendTag) : ''}</div>
+    ${radarHTML}
+    <div>
+      <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
+      <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
+      ${rec.legend ? '' : `<p>🎖 级别：<b>${esc(rec.level || levelOf(rec.total).name)}</b></p>`}
+      <p>强势属性 / 特点评分：</p>
+      <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b>：${dimPraise(d.name)}</li>`).join('')}</ul>
     </div>
     ${rec.legend ? `<div class="note" style="margin:8px 0 0"><b>当赛季介绍：</b>${esc(rec.legendEval || '')}</div>` : ''}
     <div class="row-btn"><button class="ghost" onclick="document.getElementById('legendDetail').style.display='none'">收起</button></div>
   `;
-  drawRadar(dimDims, 'legendRadar');
+  if(has3){
+    drawRadar(rec.radars.off, 'legendRadarO');
+    drawRadar(rec.radars.def, 'legendRadarD');
+    drawRadar(rec.radars.body, 'legendRadarP');
+  } else {
+    drawRadar(dimDims, 'legendRadar');
+  }
   box.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
@@ -1509,13 +1523,18 @@ async function enterPhase2(){
   setBgPlayers(chosenOff.player.split('/')[0].trim(), chosenDef.player.split('/')[0].trim());
   const offList = CORE_OFF[chosenOff.key];
   const defList = CORE_DEF[chosenDef.key];
+  // 通用题 = 6 项体测 + 4 道篮球水平 + 5 道第二优势进攻画像的专属题（合计 15，总题数仍 60）
+  const offSecond = offFits[1];
+  const coreTitleSet = new Set(CORE_OFF[chosenOff.key].map(q => q.t));
+  const secondQs = CORE_OFF[offSecond.key].filter(q => !coreTitleSet.has(q.t)).slice(0, 5);
+  GENERAL = GENERAL_BASE.concat(secondQs);
 
   document.getElementById('phase2Intro').innerHTML =
     `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）` +
     (offDual ? ` · ⚔️ <b>双重身份：${offDual.emoji} ${offDual.name}</b>（${offDual.fit}%，差距仅 ${offFits[0].fit - offDual.fit} 分）`
              : ` · 副画像：${offFits[1].emoji} ${offFits[1].name}（${offFits[1].fit}%）`) +
     `<br>防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）· 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）<br>
-     下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道所有人共用的通用能力题；全部按你和水平相近的球友打球时的表现来选。`;
+     下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道通用题（6 项体测 + 4 道篮球水平 + 5 道第二优势画像「${offSecond.name}」专属题）；全部按你和水平相近的球友打球时的表现来选。`;
 
   document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}` + (offDual ? `（双重身份：${offDual.name}）` : '');
   document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 12 题`;
@@ -1587,6 +1606,54 @@ function computeAll(){
   return { offList, defList, offPct, defPct, genPct, total, dims, dims6 };
 }
 
+/* 三张多维雷达的分轴关键词 */
+const OFF_RADAR_AXES = [
+  ['投篮', ['投篮','三分','中距离','长两分','罚球','跳投','后仰','后撤步','出手','定点','空位','打板']],
+  ['控运', ['运球','控运','护球','变向','过人','持球']],
+  ['终结', ['终结','上篮','扣篮','篮下','抛投','空接','勾手','吃饼','近距离','隔人']],
+  ['无球', ['无球','跑位','空切','接球','掩护']],
+  ['组织', ['传球','视野','手法','策应','挡拆','组织','配合','阅读','决策','节奏','分球','造犯规','错位','单打','突破分球']]
+];
+const DEF_RADAR_AXES = [
+  ['护框/低位', ['护框','盖帽','干扰','垂直','沉退','顶防','低位','禁区','一防二','封盖']],
+  ['换防/协防', ['换防','协防','轮转','补位','补防','延误','挡拆','沟通','指挥','夹击','陷阱']],
+  ['抢断/预判', ['抢断','预判','站位','无球','盯人','防空切','追防','挤过']],
+  ['篮板/对抗', ['篮板','卡位','对抗','力量','身体']],
+  ['单防/外线', ['单防','贴防','外线','横移','滑步','脚步','后卫','犯规','closeout','扑防','不吃晃']]
+];
+const BODY_RADAR_AXES = [
+  ['柔韧', ['柔韧','坐位体前屈']],
+  ['弹跳', ['摸高','纵跳','碰框','起跳','弹跳','立定跳远','空中接力','空接','扣篮']],
+  ['速度', ['50 米','50米','冲刺','折返','横移','滑步','启动','第一步','速度']],
+  ['力量', ['引体','俯卧撑','平板支撑','仰卧起坐','对抗','核心','力量','卡位','篮板','冲抢']],
+  ['体能', ['1000','耐力','体能','体力','连续','几局','高强度','跑位']]
+];
+function buildRadars(){
+  const scored = [];
+  CORE_OFF[chosenOff.key].forEach((q,i)=> scored.push({ q, s: answers['o'+i].score }));
+  CORE_DEF[chosenDef.key].forEach((q,i)=> scored.push({ q, s: answers['d'+i].score }));
+  GENERAL.forEach((q,i)=> scored.push({ q, s: answers['g'+i].score }));
+  const dOf = x => dimOf(x.q);
+  const offScope = scored.filter(x=> dOf(x) === '进攻' || dOf(x) === '意识');
+  const defScope = scored.filter(x=> dOf(x) === '防守');
+  const bodyScope = scored.filter(x=> ['身体素质','速度','力量','体能'].includes(dOf(x)));
+  const fallbackOf = scope => scope.length ? scoreToPct(scope.reduce((a,x)=> a + x.s, 0) / scope.length) : 0;
+  const make = (scope, axes)=> axes.map(([name, kws])=>{
+    const arr = scope.filter(x=> kws.some(k=> x.q.t.includes(k))).map(x=> x.s);
+    return { name, short: name, pct: arr.length ? scoreToPct(arr.reduce((a,b)=> a + b, 0) / arr.length) : null };
+  }).map(o=>{ if(o.pct === null) o.pct = fallbackOf(scope); return o; });
+  return {
+    off: make(offScope, OFF_RADAR_AXES),
+    def: make(defScope, DEF_RADAR_AXES),
+    body: make(bodyScope, BODY_RADAR_AXES)
+  };
+}
+function drawRadars(radars){
+  drawRadar(radars.off, 'radarO');
+  drawRadar(radars.def, 'radarD');
+  drawRadar(radars.body, 'radarP');
+}
+
 function extremesOf(offList, defList){
   let hi = null, lo = null;
   const add = (list, prefix, label)=> list.forEach((q, i)=>{
@@ -1646,6 +1713,7 @@ async function generateReport(){
 
   const { offPct, defPct, genPct, total, dims, dims6 } = computeAll();
   const lvl = levelOf(total);
+  const radars = buildRadars();
   const info = getInfo();
   const sortedDims = [...dims].sort((a,b)=> b.pct - a.pct);
   const top = sortedDims[0], low = sortedDims[sortedDims.length-1];
@@ -1758,7 +1826,11 @@ async function generateReport(){
       ${defBars}
       <p style="color:var(--mut);font-size:12px;margin-top:8px">契合度 = 打球习惯 55% + 当前水平 35% + 身材定位 10%（多选题按第 1 / 2 / 3 选择加权）。攻防角色分类参考现代无位置篮球职能研究（ESPN 球探 13 型 / EuroLeague 攻防角色聚类 / NBA 2015–25 角色聚类），结果为启发式估算。</p>
     </div>
-    <div id="radarWrap"><canvas id="radar"></canvas></div>
+    <div class="radars3">
+      <div class="radar-card"><h4>进攻雷达</h4><div class="radar-wrap"><canvas id="radarO"></canvas></div></div>
+      <div class="radar-card"><h4>防守雷达</h4><div class="radar-wrap"><canvas id="radarD"></canvas></div></div>
+      <div class="radar-card"><h4>身体素质雷达</h4><div class="radar-wrap"><canvas id="radarP"></canvas></div></div>
+    </div>
     <div class="bars">${dimBars}</div>
     <div class="cols2">
       <div class="box"><h3>✅ 两大亮点</h3><ul>${strongLis}</ul>
@@ -1788,7 +1860,7 @@ async function generateReport(){
 
   const report = document.getElementById('report');
   report.classList.add('show');
-  drawRadar(dims);
+  drawRadars(radars);
 
   reportText = buildText({ offList, defList, offPct, defPct, genPct, total, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims });
   document.getElementById('copy').onclick = ()=> copyText(reportText);
@@ -1803,6 +1875,7 @@ async function generateReport(){
     offPct: Math.round(offPct), defPct: Math.round(defPct), genPct: Math.round(genPct),
     total: +total.toFixed(1), level: lvl.name,
     dims: dims.reduce((o,d)=>{ o[d.name] = Math.round(d.pct); return o; }, {}),
+    radars: radars,
     ts: Date.now()
   };
   const list = loadRecords(); list.push(rec); saveRecords(list); renderRecords();
@@ -1938,6 +2011,10 @@ function buildText(o){
   L.push(`防守核心（${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}）：${defPct.toFixed(0)}`);
   L.push(`通用能力：${genPct.toFixed(0)}`);
   dims.forEach(r=> L.push(`${r.name}：${r.pct.toFixed(0)}`));
+  const rd = buildRadars();
+  L.push('进攻雷达：' + rd.off.map(x=> `${x.name} ${x.pct.toFixed(0)}`).join(' / '));
+  L.push('防守雷达：' + rd.def.map(x=> `${x.name} ${x.pct.toFixed(0)}`).join(' / '));
+  L.push('身体素质雷达：' + rd.body.map(x=> `${x.name} ${x.pct.toFixed(0)}`).join(' / '));
   L.push('');
   L.push('—— 进攻角色契合度 Top 3 ——');
   offFits.slice(0, 3).forEach((a, i)=> L.push(`${i+1}. ${a.name}：${a.fit}%`));
