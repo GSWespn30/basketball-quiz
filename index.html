@@ -18,15 +18,16 @@ body{
   line-height:1.55; font-size:15px;
 }
 .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:32px 18px 120px}
-.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:230px;opacity:.52;pointer-events:none;user-select:none;transition:opacity .4s}
-.bg-player.left{left:20px}
-.bg-player.right{right:20px}
-.bg-player .bp-img{width:100%;height:auto;display:block;border-radius:18px;filter:grayscale(.45) brightness(1.18) contrast(1.03);border:1px solid rgba(255,255,255,.14);box-shadow:0 0 26px rgba(0,0,0,.45);
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,.25) 100%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,.98) 0%, rgba(0,0,0,1) 66%, rgba(0,0,0,.25) 100%);}
-.bg-player .bp-name{text-align:center;font-size:15px;font-weight:800;letter-spacing:2px;margin-top:6px;color:var(--txt)}
-.bg-player .bp-en{text-align:center;font-size:10px;letter-spacing:1.5px;color:var(--mut);margin-top:1px}
-@media(max-width:1280px){.bg-player{width:170px;opacity:.4}}
+.bg-player{position:fixed;top:50%;transform:translateY(-50%);z-index:0;width:calc((100vw - 720px)/2 + 10px);max-width:560px;opacity:.8;pointer-events:none;user-select:none;transition:opacity .4s}
+.bg-player.left{left:0}
+.bg-player.right{right:0}
+.bg-player .bp-img{width:100%;height:auto;display:block;border-radius:0;filter:grayscale(.1) brightness(1.32) contrast(1.02);box-shadow:0 0 26px rgba(0,0,0,.4);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 74%, rgba(0,0,0,.2) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,1) 74%, rgba(0,0,0,.2) 100%);}
+.bg-player.left .bp-img{border-radius:0 18px 18px 0}
+.bg-player.right .bp-img{border-radius:18px 0 0 18px}
+.bg-player .bp-name{text-align:center;font-size:16px;font-weight:800;letter-spacing:2px;margin-top:8px;color:#f2f3f5;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.bg-player .bp-en{text-align:center;font-size:10px;letter-spacing:1.5px;color:#b6bcc6;margin-top:1px}
 @media(max-width:1060px){.bg-player{display:none}}
 header{margin-bottom:22px}
 header h1{margin:0 0 8px;font-size:28px;letter-spacing:.5px}
@@ -164,16 +165,21 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 <div class="wrap">
   <header>
     <h1>🏀 篮球水平测评问卷</h1>
-    <p>25 道画像题 → 判定进攻画像 + 防守画像 → 8 题进攻核心 + 7 题防守核心 + 15 题通用能力 · 共 55 题 · 半场 3v3 / 4v4 场景</p>
+    <p>25 道画像题 → 判定进攻画像 + 防守画像 → 12 题进攻核心 + 8 题防守核心 + 15 题通用能力 · 共 60 题 · 半场 3v3 / 4v4 场景</p>
     <p>题目标签：<span style="color:#7dd3fc">实测</span> = 可以拿球按说明量的硬数据 · <span style="color:#b8bec9">自评</span> = 按可观察的行为描述选最接近的一项 · <span style="color:#f9a8d4">画像</span> = 打法习惯，没有高低之分</p>
     <p><b>所有题目都按「和水平相近的球友打球时」的相对水平来答</b>——不用拿校队 / 职业标准衡量自己；实测题有空找球场按说明做一遍，没空就按平时表现估。</p>
   </header>
 
+  <section class="card" id="nameCard">
+    <h2>你的昵称</h2>
+    <p class="hint">单独填写：必填且唯一，一个昵称只能测一次，测完自动存档并显示在榜单上</p>
+    <div class="field"><label>昵称</label><input id="f_name" type="text" maxlength="20" placeholder="输入你的昵称（如 张三）"></div>
+  </section>
+
   <section class="card">
     <h2>基本信息</h2>
-    <p class="hint">名字必填（一个名字只能测一次，测完自动存档）；身高体重请填真实值，臂展不知道可以留空。</p>
+    <p class="hint">常打球局 + 身高体重臂展（臂展不知道可以留空）。</p>
     <div class="grid2">
-      <div class="field"><label>名字（必填，唯一）</label><input id="f_name" type="text" maxlength="20" placeholder="如 张三"></div>
       <div class="field"><label>常打球局</label>
         <select id="f_scene">
           <option value="随便玩玩">随便玩玩</option>
@@ -181,8 +187,6 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
           <option value="班级比赛" selected>班级比赛</option>
           <option value="班级詹姆斯">班级詹姆斯</option>
           <option value="学院院队">学院院队</option>
-          <option value="院队乔丹">院队乔丹</option>
-          <option value="校队水平">校队水平</option>
         </select>
       </div>
       <div class="field"><label>身高（cm）</label><input id="f_height" type="number" min="100" max="250" placeholder="如 178"></div>
@@ -230,7 +234,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 
   <section class="card" id="recordsCard">
     <h2>🏆 已测名单（云端共享）</h2>
-    <p class="hint">测完自动保存到本机并上传云端榜单，按总分排序；每个名字只能测一次（云端 + 本机一起核对）。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
+    <p class="hint">测完自动保存到本机并上传云端榜单，按总分排序；每个昵称只能测一次（云端 + 本机一起核对）。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
     <div class="row-btn">
@@ -521,7 +525,7 @@ const OFF_ARCHETYPES = [
    desc:'进攻端什么都能干一点：空切、掩护、传球、抢板。数据不炸，但球队赢球离不开你。',
    need:{'进攻':0.25,'意识':0.40,'身体素质':0.35},
    pos:['控球后卫','得分后卫','小前锋','大前锋','中锋','锋卫摇摆','内外摇摆','无所谓'],
-   keys:['energy','quick-pass','swing','pref-balanced','role-bluecollar','role-secondary','clutch-team','clutch-screen','putback','screen-roll','pnr-pass','offball-cut','spot-roam','transition','drib-safe','contact-absorb','shot-mostly-open','spot-wing','tpl-draymond','nick-glue','pass-reset','screening','tempo-patient','tempo-adaptive']},
+   keys:['energy','quick-pass','swing','pref-balanced','role-bluecollar','role-secondary','clutch-team','clutch-screen','putback','screen-roll','pnr-pass','offball-cut','spot-roam','transition','drib-safe','contact-absorb','shot-mostly-open','spot-wing','tpl-draymond','nick-glue','pass-reset','screening','tempo-patient','tempo-adaptive','def-recover']},
   {key:'classic-wing', name:'持球全能锋卫摇摆人（古典）', emoji:'🗡️',
    player:'迈克尔·乔丹 / 科比·布莱恩特',
    desc:'古典得分后卫的终极形态：持球单打、中距离后仰、突破暴扣、背身脚步样样精通，攻防一体还能顺手锁死对面箭头。',
@@ -555,7 +559,7 @@ const DEF_ARCHETYPES = [
    desc:'从 1 号位换到 5 号位都不吃亏：换防、延误、补位、外线锁防，专门拆对方挡拆。就算不会挤掩护，换防一样是顶级防挡拆。',
    need:{'防守':0.60,'意识':0.20,'身体素质':0.20},
    pos:['得分后卫','小前锋','大前锋','中锋','锋卫摇摆','内外摇摆'],
-   keys:['switch','adaptive','trap','def-one-step','help','offball-help','offball-lane','rim-vertical','contact-absorb','fight-over','nick-defender','role-secondary']},
+   keys:['switch','adaptive','trap','def-one-step','help','offball-help','offball-lane','rim-vertical','contact-absorb','fight-over','nick-defender','role-secondary','def-recover']},
   {key:'rim-protector', name:'护框核心（禁区最后一道门）', emoji:'🧱',
    player:'鲁迪·戈贝尔 / 安东尼·戴维斯 / 迈尔斯·特纳',
    desc:'蹲坑护框、垂直起跳、协防补位，防守端一夫当关，逼得对手只能在外面投。',
@@ -573,7 +577,7 @@ const DEF_ARCHETYPES = [
    desc:'不黏死一个人，靠预判、协防、补位和抢断搅乱对方整个进攻，防守轮的发动机。',
    need:{'防守':0.50,'意识':0.35,'身体素质':0.15},
    pos:['大前锋','小前锋','中锋','锋卫摇摆','内外摇摆'],
-   keys:['help','energy','trap','adaptive','def-reach','offball-lane','offball-help','rim-chase','switch','nick-defender','tpl-draymond','role-bluecollar']},
+   keys:['help','energy','trap','adaptive','def-reach','offball-lane','offball-help','rim-chase','switch','nick-defender','tpl-draymond','role-bluecollar','def-recover']},
   {key:'rebound-bluecollar', name:'篮板蓝领（内线苦力）', emoji:'🧹',
    player:'丹尼斯·罗德曼 / 凯文·卢尼 / 史蒂文·亚当斯',
    desc:'卡位、判断落点、抢攻防篮板，二次进攻和肉搏对抗全靠你。',
@@ -592,7 +596,11 @@ const CORE_OFF = {
     T('无球绕掩护跑位','意识','很少跑位，站着等球','会绕掩护但路线单一','能借一个掩护跑出空位','能连续借掩护甩开防守','能读防守选择绕出 / 反跑，总能跑出空位'),
     T('借掩护后急停投篮','进攻','接球只能站定投','移动中接球命中率明显下降','能接球急停中距离','左右两侧接球急停都稳','跑位接球、急停、漂移出手都稳'),
     T('出手选择','意识','拿到球就投不管位置','有点机会就出手','空位才投','能分清大空位和勉强出手','只出手高质量机会，还能为队友拉开'),
-    T('跑位体能','身体素质','跑两三个来回就喘','能跑半场但强度低','能持续跑位半场几局','持续跑位还能保持出手稳定','半场连打几小时仍能不停跑位')
+    T('跑位体能','身体素质','跑两三个来回就喘','能跑半场但强度低','能持续跑位半场几局','持续跑位还能保持出手稳定','半场连打几小时仍能不停跑位'),
+    T('底角 / 45° 定点威胁','进攻','三分线内一步没人防也不敢投','只敢在篮下附近出手','底角空位能投','底角和 45° 都能投','底角、45°、弧顶都有空位威胁'),
+    T('接球前的准备与调整','进攻','接球前不做任何准备','接到球才看框','接球前会做投篮准备','接球前调整好脚步和身体朝向','永远提前准备好接球出手'),
+    T('空切 / 二次进攻意识','意识','投完就站着看','偶尔顺下','会基本的空切','能看防守时机空切','投后跟进，空切时机恰到好处'),
+    T('防守端不被针对','防守','基本防不住人','经常被一步过','能跟住同水平对手','能限制对手突破','能黏住对手，很少被针对')
   ],
   'primary-creator': [
     T('持球挡拆发起','进攻','不会用挡拆','只会朝一个方向硬突','能借掩护突破或投篮','能读防守选择顺下 / 外弹 / 自己攻','能连续调动防守，为全队创造机会'),
@@ -602,7 +610,11 @@ const CORE_OFF = {
     T('运球变向过人','进攻','只会直线运球，遇人就停','会 1–2 个变向但连不起来','能连续做体前变向 / 胯下','能根据防守脚步选动作','紧逼下仍能连续变招并过人'),
     T('突破分球视野','意识','突破只看筐','看不到空位','能分到底角','能分弱侧 / 空切','吸引协防后精准分球'),
     T('造犯规能力','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，常拿 2+1'),
-    T('决策合理性（传 / 投 / 突）','意识','拿球只想到自己攻','决策慢，常错过机会','基本合理','能根据防守选最优解','能读协防和防守倾向做出正确选择')
+    T('决策合理性（传 / 投 / 突）','意识','拿球只想到自己攻','决策慢，常错过机会','基本合理','能根据防守选最优解','能读协防和防守倾向做出正确选择'),
+    T('持球两分（急停 / 后撤步）','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','急停、后撤步都稳'),
+    T('持球护球抗压迫','进攻','一被逼就失误','压力下容易丢球','能护住球','能顶着逼抢运出来','越逼越稳，还能造犯规'),
+    T('节奏控制','意识','拿球就冲，全队跟着乱','快慢不分，节奏乱','知道什么时候该稳','能切换转换与阵地节奏','能控制全队节奏，知道何时提速 / 压时间'),
+    T('持球连续进攻体能','身体素质','打几个回合就喘','后半程明显掉速','能撑几局','能撑高强度对抗','越打越稳，第四节还能攻')
   ],
   'slasher': [
     T('第一步启动爆发','身体素质','启动明显慢半拍','一般，需要空间才能启动','有不错的第一步','第一步快，能过人','爆发力突出，一步甩开'),
@@ -612,7 +624,11 @@ const CORE_OFF = {
     T('对抗中终结','进攻','一有身体接触动作就变形','空位能进，对抗下只能勉强出手','对抗下偶尔能调整打进','能在对抗中保持平衡并稳定出手','主动找对抗造犯规，2+1 常见'),
     T('抛投 / 急停终结','进攻','完全不会','偶尔能进','会基本抛投','能应对协防封盖','抛投、急停都稳'),
     T('突破分球','意识','突破只看筐','看不到空位','能分底角','能分弱侧 / 空切','吸引协防后精准分球'),
-    T('冲抢前场板','身体素质','不抢','偶尔抢','会冲抢','积极冲到落点','冲抢王，二次进攻利器')
+    T('冲抢前场板','身体素质','不抢','偶尔抢','会冲抢','积极冲到落点','冲抢王，二次进攻利器'),
+    T('造犯规能力','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，常拿 2+1'),
+    T('护球抗干扰','进攻','一碰就丢','容易被断','能护住球','能顶着人推进','人球合一，怎么掏都掏不掉'),
+    T('半场转换 / 早攻','意识','慢慢走','不参与快下','会快下','能跑空位','总能跑出转换机会'),
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
   ],
   'point-forward': [
     T('高位策应 / 分球','意识','不会策应','只是站着递球','能完成基本手递手','能高位发牌找空位','组织核心，全队围绕你转'),
@@ -622,7 +638,11 @@ const CORE_OFF = {
     T('低位 / 肘区策应','意识','不会背身传球','只会自己打','能分球给空位','能吸引包夹后分球','策应大师，一人牵制全队'),
     T('抢板后一传 / 推进','意识','抢到球乱传','慢慢运着走','能找控卫','能准确一传','抢板直接发动早攻'),
     T('阅读比赛','意识','拿着球全靠感觉','决策慢','基本合理','能根据防守选择最优解','能读协防和防守倾向'),
-    T('掩护质量','意识','基本不做掩护','掩护动作不规范','能站定做好基本掩护','能找准角度帮队友创造空位','能根据防守选择掩护后顺下 / 外弹')
+    T('掩护质量','意识','基本不做掩护','掩护动作不规范','能站定做好基本掩护','能找准角度帮队友创造空位','能根据防守选择掩护后顺下 / 外弹'),
+    T('协防与轮转','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转'),
+    T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
+    T('空切 / 无球跑动','意识','站着看球','原地等球','会基本空切','能借掩护绕出、外切要位','总能跑位到防守薄弱点'),
+    T('半场高强度体能','身体素质','打几局就喘','能玩但强度上不去','连续打 3–4 局就得歇','能扛大半场强度','半场连打几小时不喘')
   ],
   'iso-scorer': [
     T('中距离急停跳投','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种角度、急停都稳'),
@@ -632,7 +652,11 @@ const CORE_OFF = {
     T('错位单打','进攻','过不了人','偶尔能过','能打同水平防守','会针对错位打','错位必打，一打一个准'),
     T('背身单打','进攻','不会','只会硬顶','会基本背打','会转身勾手','背打技术丰富，真假动作都有'),
     T('突破急停','进攻','只会直冲','偶尔急停','能急停','能变向急停','急停炉火纯青'),
-    T('无球时不粘球 / 拉开空间','意识','球不在手就走神','站着不动','会拉开空间','能跑位接球','无球时也是威胁')
+    T('无球时不粘球 / 拉开空间','意识','球不在手就走神','站着不动','会拉开空间','能跑位接球','无球时也是威胁'),
+    T('造犯规能力','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，常拿 2+1'),
+    T('关键球心态','意识','不敢要球','紧张发挥失常','正常','敢投，大多能进','大心脏，关键先生'),
+    T('左右两侧出手','进攻','只会右侧','右侧稳左侧差','两侧都能但左侧不稳','两侧都能投','左右无差别'),
+    T('连续运球后投篮体能','身体素质','几个回合就没劲','后半程明显掉速','能撑几局','高强度也能保持手感','越投越稳')
   ],
   'stretch-big': [
     M('中距离定点（4.5 m，5 点各 2 球共 10 球，命中数）','进攻',SHOTS10),
@@ -642,7 +666,11 @@ const CORE_OFF = {
     T('挡拆外弹','意识','不会','只会顺下','会外弹','能读防守选顺下 / 外弹','外弹总有威胁，防守不敢收缩'),
     T('低位背身单打','进攻','不会','只会硬顶','会基本背打','会转身勾手','低位大杀器'),
     T('篮下终结','进攻','空篮不进','偶尔进','空位稳定','能接困难球','各种角度都能放进'),
-    T('高位策应 / 手递手','意识','不会策应','站着递球','能完成基本手递手','能高位发牌','策应核心')
+    T('高位策应 / 手递手','意识','不会策应','站着递球','能完成基本手递手','能高位发牌','策应核心'),
+    T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
+    T('顶防低位','防守','一顶就退','撑不住位置，容易被强吃','能顶住同体重对手','能用绕前 / 半绕前阻止接球','能防更高大的对手且不吃亏'),
+    T('换防小个','防守','一换就被过','跟不上','能跟上前两步','能限制对方突破','换防不吃亏'),
+    T('体能与对抗','身体素质','打几局就喘、对抗吃亏','强度一上来就掉','中规中矩','能扛大半场强度','高强度不喘 + 对抗占优')
   ],
   'roll-big': [
     T('掩护质量','意识','基本不做掩护','掩护不规范','能站定做好基本掩护','能找准角度创造空位','能根据防守选顺下 / 外弹'),
@@ -652,7 +680,11 @@ const CORE_OFF = {
     T('挡拆时机','意识','不会挡','经常挡早或挡晚','基本会','时机好','能读防守选时机'),
     T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器'),
     T('短挡拆 / 抛投中距离','进攻','完全不会','不会中投','会基本','会抛投','短挡拆中投 / 抛投都行'),
-    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10),
+    T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
+    T('护框与干扰','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','纵向护框形成威慑'),
+    T('低位防守','防守','一顶就退','撑不住位置','能顶住同体重对手','能用绕前阻止接球','能防更高大的对手'),
+    T('身体对抗','身体素质','一碰就失去平衡','对抗偏弱','能扛住同体重对手','对抗占优','核心极稳，能顶住更大只的对手')
   ],
   'glue-guy': [
     T('无球空切','意识','站着看球','原地等球','会基本空切','能借掩护绕出','总能跑位到防守薄弱点'),
@@ -662,7 +694,11 @@ const CORE_OFF = {
     T('长两分 / 空位三分','进攻','都不会','只敢长两分空位','空位长两分稳','空位三分偶尔进','长两分、空位三分都能投'),
     T('篮下终结','进攻','空篮不进','只会正面','惯用手两侧都能放（反篮稳）','左右手都能稳定上篮','各种角度 / 反手都能放进'),
     T('决策 / 不乱打','意识','拿球全靠感觉乱来','偶尔上头','基本合理','决策合理少犯错','冷静正确，总做对的事'),
-    T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器')
+    T('前场篮板 / 二次进攻','身体素质','不抢','偶尔抢','会冲抢','积极冲抢','冲抢王，二次进攻利器'),
+    T('防守换防','防守','只能防一个位置','换防吃亏','能换防相邻位置','能换防 1–4 号位','1–5 号位都能顶'),
+    T('协防与轮转','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转'),
+    T('抢断与预判','防守','基本抢不到球','盲目掏球','偶尔能断','能预判传球路线','把握时机，抢断不冒险'),
+    T('半场体能 / 拼劲','身体素质','打几局就喘','能玩但强度上不去','连续打 3–4 局就得歇','能扛大半场强度','半场连打几小时不喘')
   ],
   'classic-wing': [
     T('中距离急停跳投','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种角度、急停都稳'),
@@ -672,7 +708,11 @@ const CORE_OFF = {
     T('突破终结 / 扣篮','进攻','上篮都不稳','能上篮但跳不高','能稳定突破上篮','能急停抛投 / 强起','能突破暴扣 / 隔人终结'),
     T('关键球单打','意识','不敢要球','紧张发挥失常','正常','敢投，大多能进','大心脏，关键先生'),
     T('防守端锁防对方箭头','防守','基本防不住','经常被过','能跟住同水平','能限制对手','能锁死对方箭头'),
-    T('体能与连续作战','身体素质','打几局就喘','后半程掉速','能撑几局','能扛高强度','越打越稳')
+    T('体能与连续作战','身体素质','打几局就喘','后半程掉速','能撑几局','能扛高强度','越打越稳'),
+    T('造犯规能力','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，常拿 2+1'),
+    M('长两分定点（三分线内一步，5 点各 2 球共 10 球，命中数）','进攻',SHOTS10),
+    T('左右两侧都能出手','进攻','只会右侧','右侧稳左侧差','两侧都能但左侧不稳','两侧都能投','左右无差别'),
+    T('突破分球','意识','突破只看筐','看不到空位','能分底角','能分弱侧 / 空切','吸引协防后精准分球')
   ],
   'classic-pg': [
     T('挡拆发起与阅读防守','意识','不会用挡拆','只会朝一个方向硬突','能借掩护突破或投篮','能读防守选顺下 / 外弹 / 自己攻','能连续调动防守，为全队创造机会'),
@@ -682,7 +722,11 @@ const CORE_OFF = {
     T('控运与失误控制','进攻','一逼就失误','压力下容易丢球','能护住球','能顶着逼抢运球','护球稳，几乎不失误'),
     T('抛投 / 小打大终结','进攻','完全不会','偶尔能进','会基本抛投','能应对协防封盖','抛投、急停都稳'),
     T('抢断与预判','防守','基本抢不到球','经常赌博式掏球','偶尔能断下传球','能预判传球路线','把握协防时机，抢断不冒险'),
-    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10),
+    T('节奏掌控','意识','全程一个速度','节奏忽快忽慢','知道什么时候该稳','能快慢结合','掌控全场节奏'),
+    T('场上沟通 / 指挥','意识','从不说话','被提醒才喊','偶尔喊两句','会提醒队友、呼应要球','场上教练，防守靠你指挥'),
+    T('外线单防脚步','防守','一防就被过','能跟一两步，换向就丢','能保持滑步跟住同水平','能预判路线逼向协防','能锁住同水平持球人'),
+    T('半场高强度体能','身体素质','打几局就喘','能玩但强度上不去','连续打 3–4 局就得歇','能扛大半场强度','半场连打几小时不喘')
   ],
   'paint-monster': [
     T('低位背身要位与强打','进攻','不会要位','要不到位','能要到位置','能稳定背身强打','低位大杀器，一打一个'),
@@ -692,7 +736,11 @@ const CORE_OFF = {
     T('挡拆顺下吃饼','进攻','不会顺下','顺下慢','能顺下','快且路线对','总能跑出空接机会'),
     T('空中接力 / 接高球','身体素质','接不到','跳不高','能接简单高球','能接高空接','空接常客'),
     T('禁区对抗与造犯规','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，2+1 常见'),
-    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10)
+    M('罚球线定点罚球（空场连续投 10 球，命中数）','进攻',SHOTS10),
+    T('低位防守','防守','一顶就退','撑不住位置','能顶住同体重对手','能用绕前阻止接球','能防更高大的对手'),
+    T('护框与干扰','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','纵向护框形成威慑'),
+    T('掩护质量','意识','基本不做掩护','掩护不规范','能站定做好基本掩护','能找准角度创造空位','能根据防守选顺下 / 外弹'),
+    T('近距离勾手 / 抛投','进攻','完全不会','偶尔能进','会基本勾手 / 抛投','能稳定命中','手感柔和，怎么防都能放进去')
   ]
 };
 
@@ -705,7 +753,8 @@ const CORE_DEF = {
     T('防守无球接球人','防守','经常漏人','看球不看人','能跟住无球人','能防住接球','无球也能限制对手接球'),
     T('犯规控制','防守','经常无谓犯规','对抗时容易下手','基本能控制','很少犯规','防守强硬且犯规少'),
     T('横向移动 / 滑步','身体素质','脚步僵硬，一换向就抬不起脚','会滑步，但速度偏慢','能完成基本防守滑步','滑步灵活，能跟住大多数人的第一步','连续变向也不失位'),
-    T('closeout 扑防投手','防守','不扑防，直接放投','盲目扑上去被一步过','能小碎步逼近干扰','能控制距离、不轻易起跳','能判断投 / 突做选择，干扰后还能回位')
+    T('closeout 扑防投手','防守','不扑防，直接放投','盲目扑上去被一步过','能小碎步逼近干扰','能控制距离、不轻易起跳','能判断投 / 突做选择，干扰后还能回位'),
+    T('抢断与预判','防守','基本抢不到球','经常赌博式掏球','偶尔能断下传球','能预判传球路线','把握协防时机，抢断不冒险')
   ],
   'switch-defender': [
     T('换防后卫脚步','防守','一换就被一步过','很吃力','能跟两步','能限制对方突破','换防不吃亏'),
@@ -714,7 +763,8 @@ const CORE_DEF = {
     T('协防补位','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转'),
     T('干扰投篮 / 不吃晃','防守','爱跳','总被点起来','会举手干扰','能控制起跳时机','不吃晃且干扰到位'),
     T('外线单防脚步','防守','重心高，容易被一步过','能跟一两步，换向就丢','能保持滑步跟住同水平','能预判路线逼向协防','能锁住同水平持球人且很少犯规'),
-    T('横向移动 / 滑步','身体素质','脚步僵硬，一换向就抬不起脚','会滑步，但速度偏慢','能完成基本防守滑步','滑步灵活，能跟住大多数人的第一步','连续变向也不失位')
+    T('横向移动 / 滑步','身体素质','脚步僵硬，一换向就抬不起脚','会滑步，但速度偏慢','能完成基本防守滑步','滑步灵活，能跟住大多数人的第一步','连续变向也不失位'),
+    T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手')
   ],
   'rim-protector': [
     T('护框 / 盖帽','防守','基本不干扰','伸手但容易犯规','能举手干扰','能选时机盖帽','禁区威慑，改变对手出手'),
@@ -723,7 +773,8 @@ const CORE_DEF = {
     T('一防二 / 禁区威慑','防守','被轻松过','能挡一下','能拖延对手','能迫使分球','禁区禁飞'),
     T('协防补位','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转'),
     T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
-    T('低位顶防','防守','一顶就退','撑不住位置，容易被强吃','能顶住同体重对手','能用绕前 / 半绕前阻止接球','能防更高大的对手且不吃亏')
+    T('低位顶防','防守','一顶就退','撑不住位置，容易被强吃','能顶住同体重对手','能用绕前 / 半绕前阻止接球','能防更高大的对手且不吃亏'),
+    T('防守站位预判','防守','总失位','经常被过','基本站对','能提前堵路线','预判大师')
   ],
   'post-defender': [
     T('低位顶防','防守','一顶就退','撑不住位置，容易被强吃','能顶住同体重对手','能用绕前 / 半绕前阻止接球','能防更高大的对手且不吃亏'),
@@ -732,7 +783,8 @@ const CORE_DEF = {
     T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
     T('护框与干扰','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','纵向护框形成威慑'),
     T('犯规控制','防守','经常无谓犯规','对抗时容易下手','基本能控制','很少犯规','防守强硬且犯规少'),
-    T('换防 / 延误','防守','不会','只会一种','能基本应对','能按对手切换','延误换防都行')
+    T('换防 / 延误','防守','不会','只会一种','能基本应对','能按对手切换','延误换防都行'),
+    T('协防与轮转','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转')
   ],
   'help-disruptor': [
     T('协防补位','防守','不协防','协防后漏人','能完成基本轮转','协防及时并补位回位','能指挥全队轮转'),
@@ -741,7 +793,8 @@ const CORE_DEF = {
     T('补防速度与轮转','意识','总是慢半拍','经常补错人','能按要求轮转','补位快且能回位','总能出现在正确的位置'),
     T('closeout 扑防投手','防守','不扑防，直接放投','盲目扑上去被一步过','能小碎步逼近干扰','能控制距离、不轻易起跳','能判断投 / 突做选择，干扰后还能回位'),
     T('防守站位预判','防守','总失位','经常被过','基本站对','能提前堵路线','预判大师'),
-    T('防守沟通 / 指挥','意识','从不说话','被提醒才喊','偶尔喊两句','会提醒队友','能组织防守沟通、指挥轮转')
+    T('防守沟通 / 指挥','意识','从不说话','被提醒才喊','偶尔喊两句','会提醒队友','能组织防守沟通、指挥轮转'),
+    T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手')
   ],
   'rebound-bluecollar': [
     T('篮板卡位','防守','不卡位，只盯球','知道卡位但抢不到位置','能挡住人抢到落点球','能判断落点提前占位','能卡住更高 / 更壮的对手'),
@@ -750,7 +803,8 @@ const CORE_DEF = {
     T('低位顶防','防守','一顶就退','撑不住位置','能顶住同体重对手','能用绕前阻止接球','能防更高大的对手'),
     T('篮板后一传','意识','抢到乱传','慢慢运着走','能找控卫','能准确一传','抢下篮板直接发动早攻'),
     T('身体对抗 / 核心力量','身体素质','一碰就失去平衡','对抗偏弱','能扛住同体重对手','对抗占优','核心极稳，能顶住更大只的对手'),
-    T('掩护 / 挡人为队友创造空间','意识','基本不做','掩护不规范','能站定做好基本掩护','能找准角度','能根据防守选顺下 / 外弹')
+    T('掩护 / 挡人为队友创造空间','意识','基本不做','掩护不规范','能站定做好基本掩护','能找准角度','能根据防守选顺下 / 外弹'),
+    T('护框与干扰','防守','基本不干扰','会伸手但容易犯规','能举手干扰','能选时机盖帽或改变出手','纵向护框形成威慑')
   ]
 };
 
@@ -828,21 +882,55 @@ const POS_MAP = {
   'size-any':null
 };
 
+function pickWeight(picks, keySet){
+  let best = 0;
+  picks.forEach((p, ri)=>{
+    if(keySet.has(p.key)) best = Math.max(best, RANK_W[Math.min(ri, RANK_W.length - 1)]);
+  });
+  return best;
+}
+
+/* 随机作答时的期望命中权重（概率校正用）：对某题所有有序选择组合求平均 */
+function chanceWeight(qi, keySet){
+  const q = PROFILES[qi];
+  const max = q.max || 1;
+  const n = q.o.length;
+  const inSet = q.o.map(o=> keySet.has(o[1]));
+  let total = 0, cnt = 0;
+  const chosen = [], used = new Set();
+  (function rec(){
+    if(chosen.length === max){
+      let w = 0;
+      chosen.forEach((idx, ri)=>{ if(inSet[idx]) w = Math.max(w, RANK_W[Math.min(ri, RANK_W.length - 1)]); });
+      total += w; cnt++;
+      return;
+    }
+    for(let i = 0; i < n; i++){
+      if(used.has(i)) continue;
+      used.add(i); chosen.push(i);
+      rec();
+      chosen.pop(); used.delete(i);
+    }
+  })();
+  return cnt ? total / cnt : 0;
+}
+
+/* 习惯契合度（概率校正版）：匹配度 = (实际命中 - 随机期望) / (1 - 随机期望)
+   这样 key 集大/小、选项数多少都不会带来结构性偏差；只看“本侧 + 通用”的题 */
 function stylePctOf(keySet, side){
-  let possible = 0, matched = 0;
+  let sum = 0, cnt = 0;
   PROFILES.forEach((q, qi)=>{
     if(q.side !== side && q.side !== 'gen') return;
     if(!q.o.some(([,k])=> keySet.has(k))) return;
-    possible++;
+    const E = chanceWeight(qi, keySet);
+    if(E >= 0.999) return; // 该题所有选项都在 key 里，没区分度
+    cnt++;
     const ans = answers[`p${qi}`];
     if(!ans || !ans.picks || !ans.picks.length) return;
-    let best = 0;
-    ans.picks.forEach((p, ri)=>{
-      if(keySet.has(p.key)) best = Math.max(best, RANK_W[Math.min(ri, RANK_W.length - 1)]);
-    });
-    matched += best;
+    const hit = pickWeight(ans.picks, keySet);
+    sum += (hit - E) / (1 - E);   // 不逐题截断：否则负偏差被抹掉，随机基线仍然偏高
   });
-  return possible ? matched / possible * 100 : 0;
+  return cnt ? Math.max(0, Math.min(100, sum / cnt * 100)) : 0;
 }
 
 function sizePosPct(a){
@@ -972,7 +1060,7 @@ function importRecordsFromText(text){
 }
 
 function clearRecords(){
-  if(!confirm('确定清空本机全部名单？只清本机，云端榜单不受影响；清空后同名可重新测（若云端已有该名字仍会被拦住）')) return;
+  if(!confirm('确定清空本机全部名单？只清本机，云端榜单不受影响；清空后同名可重新测（若云端已有该昵称仍会被拦住）')) return;
   saveRecords([]);
   renderRecords();
 }
@@ -1031,7 +1119,7 @@ function renderRecords(){
   const el = document.getElementById('recordsBody');
   if(!list.length){ el.innerHTML = '<p class="hint" style="margin:0">还没有人测过，来做第一个。</p>'; return; }
   let html = `<div style="overflow-x:auto"><div class="rec-row rec-head">
-    <span>名字</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>操作</span></div>`;
+    <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>操作</span></div>`;
   list.forEach(r=>{
     html += `<div class="rec-row">
       <span class="rec-name">${esc(r.name)}</span>
@@ -1057,10 +1145,10 @@ async function deleteRecordDirect(name){
   } else {
     const kept = remote.filter(r=> normName(r.name) !== nm);
     if(kept.length === remote.length){
-      cloudMsg = '云端本来就没有这个名字';
+      cloudMsg = '云端本来就没有这个昵称';
     } else {
       const ok = await pushCloudRecords(kept);
-      cloudMsg = ok ? '已从本机 + 云端移除，这个名字可以重新测' : '云端删除失败（token / 网络问题），只删了本机记录';
+      cloudMsg = ok ? '已从本机 + 云端移除，这个昵称可以重新测' : '云端删除失败（token / 网络问题），只删了本机记录';
     }
   }
   const local = loadRecords().filter(r=> normName(r.name) !== nm);
@@ -1073,7 +1161,7 @@ function checkName(){
   const el = document.getElementById('f_name');
   const nm = normName(el.value);
   if(!nm){
-    alert('先填个名字吧——基本信息里的「名字」是必填的');
+    alert('先填个昵称吧——顶部「你的昵称」是必填的');
     el.focus(); el.scrollIntoView({behavior:'smooth', block:'center'});
     return null;
   }
@@ -1083,7 +1171,7 @@ function checkName(){
 function showExistingRecord(rec){
   const rep = document.getElementById('report');
   document.getElementById('reportBody').innerHTML = `
-    <div class="note">「${esc(rec.name)}」这个名字已经测过啦——一个名字只能测一次。下面是 TA 的存档结果：</div>
+    <div class="note">「${esc(rec.name)}」这个昵称已经测过啦——一个昵称只能测一次。下面是 TA 的存档结果：</div>
     <div class="box">
       <div class="arch-head">${esc(rec.name)} 的存档</div>
       <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}（契合度 ${rec.offFit}%）</p>
@@ -1135,7 +1223,7 @@ function renderScoreCard(list, wrapId, prefix, codePrefix, idPrefix){
 
 /* ============ 进度 ============ */
 function updateProgress(){
-  const denom = phase === 1 ? PROFILES.length : (PROFILES.length + 8 + 7 + 15);
+  const denom = phase === 1 ? PROFILES.length : (PROFILES.length + 12 + 8 + 15);
   const n = Object.keys(answers).length;
   document.getElementById('bar').style.width = (n / denom * 100) + '%';
   document.getElementById('progText').textContent = `${n} / ${denom}`;
@@ -1214,12 +1302,12 @@ async function enterPhase2(){
   document.getElementById('phase2Intro').innerHTML =
     `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）· 副画像：${offFits[1].emoji} ${offFits[1].name}（${offFits[1].fit}%）<br>
      防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）· 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）<br>
-     下面先答进攻画像专属 8 题、防守画像专属 7 题，再加 15 道所有人共用的通用能力题；全部按你和水平相近的球友打球时的表现来选。`;
+     下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道所有人共用的通用能力题；全部按你和水平相近的球友打球时的表现来选。`;
 
   document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}`;
-  document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 8 题`;
+  document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 12 题`;
   document.getElementById('defCoreTitle').textContent = `防守画像专属核心能力 · ${chosenDef.name}`;
-  document.getElementById('defCoreHint').textContent = `按你的防守画像定制，共 7 题`;
+  document.getElementById('defCoreHint').textContent = `按你的防守画像定制，共 8 题`;
 
   renderScoreCard(offList, 'offQs', 'o', '进', 'ob');
   renderScoreCard(defList, 'defQs', 'd', '防', 'db');
@@ -1564,7 +1652,7 @@ function buildText(o){
   L.push('【篮球水平测评 · D老师出品】');
   L.push('');
   L.push('—— 基本信息 ——');
-  L.push(`名字 ${info.name || '—'} / 常打球局 ${info.scene || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
+  L.push(`昵称 ${info.name || '—'} / 常打球局 ${info.scene || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
   L.push('');
   L.push(`—— 综合得分 ${total.toFixed(1)} / 100（水平相近球友之间的相对水平）——`);
   L.push(`🎭 野球人设：${persona}`);
@@ -1681,7 +1769,7 @@ document.getElementById('recordsBody').addEventListener('click', e=>{
   const btn = e.target.closest('.rec-del');
   if(!btn) return;
   const name = btn.dataset.name;
-  if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个名字可以重新测。`)) deleteRecordDirect(name);
+  if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个昵称可以重新测。`)) deleteRecordDirect(name);
 });
 document.getElementById('cloudBtn').addEventListener('click', refreshFromCloud);
 refreshFromCloud();
