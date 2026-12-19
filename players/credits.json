@@ -1,116 +1,135 @@
 [
  {
+  "slug": "jordan",
   "cn": "迈克尔·乔丹",
   "wiki_title": "Michael Jordan",
-  "thumb": "330px-Michael_Jordan_in_2014.jpg",
-  "page": "https://en.wikipedia.org/wiki/Michael_Jordan"
+  "file": "File:Jordan by Lipofsky 16577 (high quality).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Jordan_by_Lipofsky_16577_(high_quality).jpg"
  },
  {
+  "slug": "lebron",
   "cn": "勒布朗·詹姆斯",
   "wiki_title": "LeBron James",
-  "thumb": "330px-LeBron_James_%2851959977144%29_%28cropped2%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/LeBron_James"
+  "file": "File:LeBron James (15662939969).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:LeBron_James_(15662939969).jpg"
  },
  {
+  "slug": "klay",
   "cn": "克莱·汤普森",
   "wiki_title": "Klay Thompson",
-  "thumb": "330px-Klay_Thompson_%28cropped2%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Klay_Thompson"
+  "file": "File:Klay Thompson (cropped2).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Klay_Thompson_(cropped2).jpg"
  },
  {
+  "slug": "luka",
   "cn": "卢卡·东契奇",
   "wiki_title": "Luka Dončić",
-  "thumb": "330px-Luka_Don%C4%8Di%C4%87_and_Marines%2C_2026_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Luka_Don%C4%8Di%C4%87"
+  "file": "File:Luka Doncic (55095317361) (cropped).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Luka_Doncic_(55095317361)_(cropped).jpg"
  },
  {
+  "slug": "wade",
   "cn": "韦德",
   "wiki_title": "Dwyane Wade",
-  "thumb": "330px-Dwyane_Wade_e1.jpg",
-  "page": "https://en.wikipedia.org/wiki/Dwyane_Wade"
+  "file": "File:Dwyane Wade.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Dwyane_Wade.jpg"
  },
  {
+  "slug": "draymond",
   "cn": "德拉蒙德·格林",
   "wiki_title": "Draymond Green",
-  "thumb": "330px-Draymond_Green_2022.jpg",
-  "page": "https://en.wikipedia.org/wiki/Draymond_Green"
+  "file": "File:Draymond Green against Washington (cropped).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Draymond_Green_against_Washington_(cropped).jpg"
  },
  {
+  "slug": "durant",
   "cn": "凯文·杜兰特",
   "wiki_title": "Kevin Durant",
-  "thumb": "330px-Kevin_Durant%2C_Paris_2024_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Kevin_Durant"
+  "file": "File:Kevin Durant (Wizards v. Warriors, 1-24-2019) (cropped).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Kevin_Durant_(Wizards_v._Warriors,_1-24-2019)_(cropped).jpg"
  },
  {
+  "slug": "horford",
   "cn": "霍福德",
   "wiki_title": "Al Horford",
-  "thumb": "Al_Horford_of_the_Boston_Celtics_during_an_event_celebrating_the_team%E2%80%99s_2024_NBA_Championship_on_November_21%2C_2024_on_the_South_Lawn_of_the_White_House_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Al_Horford"
+  "file": "File:Al Horford (51688343399) (cropped).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Al_Horford_(51688343399)_(cropped).jpg"
  },
  {
+  "slug": "gobert",
   "cn": "戈贝尔",
   "wiki_title": "Rudy Gobert",
-  "thumb": "330px-Rudy_Gobert.jpg",
-  "page": "https://en.wikipedia.org/wiki/Rudy_Gobert"
+  "file": "File:Rudy Gobert 2015 (cropped).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Rudy_Gobert_2015_(cropped).jpg"
  },
  {
+  "slug": "iguodala",
   "cn": "伊戈达拉",
   "wiki_title": "Andre Iguodala",
-  "thumb": "330px-Heat_Andre_Iguodala_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Andre_Iguodala"
+  "file": "File:Andre Iguodala, Kris Humphries (16453091858).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Andre_Iguodala,_Kris_Humphries_(16453091858).jpg"
  },
  {
+  "slug": "beverley",
   "cn": "帕特里克·贝弗利",
   "wiki_title": "Patrick Beverley",
-  "thumb": "330px-Patrick_Beverley_21_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Patrick_Beverley"
+  "file": "File:Patrick Beverley goes up for a shot against Enes Kanter.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Patrick_Beverley_goes_up_for_a_shot_against_Enes_Kanter.jpg"
  },
  {
+  "slug": "anunoby",
   "cn": "OG·阿奴诺比",
   "wiki_title": "OG Anunoby",
-  "thumb": "330px-OG_Anunoby_%2841708749222%29_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/OG_Anunoby"
+  "file": "File:OG Anunoby, Raptors vs Wizards, 3 November 2021.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:OG_Anunoby,_Raptors_vs_Wizards,_3_November_2021.jpg"
  },
  {
+  "slug": "tucker",
   "cn": "PJ·塔克",
   "wiki_title": "P. J. Tucker",
-  "thumb": "330px-P.J._Tucker_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/P._J._Tucker"
+  "file": "File:Pjtucker.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Pjtucker.jpg"
  },
  {
+  "slug": "rodman",
   "cn": "丹尼斯·罗德曼",
   "wiki_title": "Dennis Rodman",
-  "thumb": "330px-Dennis_Rodman_02_%2834649289162%29_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Dennis_Rodman"
+  "file": "File:Dennis Rodman ToPo.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Dennis_Rodman_ToPo.jpg"
  },
  {
+  "slug": "kobe",
   "cn": "科比·布莱恩特",
   "wiki_title": "Kobe Bryant",
-  "thumb": "330px-Kobe_Bryant_Dec_2014.jpg",
-  "page": "https://en.wikipedia.org/wiki/Kobe_Bryant"
+  "file": "File:Kobe Bryant dunk.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Kobe_Bryant_dunk.jpg"
  },
  {
+  "slug": "stockton",
   "cn": "约翰·斯托克顿",
   "wiki_title": "John Stockton",
-  "thumb": "330px-John_Stockton_2022.jpg",
-  "page": "https://en.wikipedia.org/wiki/John_Stockton"
+  "file": "File:John Stockton 1988-89.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:John_Stockton_1988-89.jpg"
  },
  {
+  "slug": "cp3",
   "cn": "克里斯·保罗",
   "wiki_title": "Chris Paul",
-  "thumb": "330px-Chris_Paul_%282022_All-Star_Weekend%29_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Chris_Paul"
+  "file": "File:Chris Paul crop.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Chris_Paul_crop.jpg"
  },
  {
+  "slug": "wilt",
   "cn": "威尔特·张伯伦",
   "wiki_title": "Wilt Chamberlain",
-  "thumb": "330px-Wilt_Chamberlain_1960_%28cropped%29_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Wilt_Chamberlain"
+  "file": "File:Wilt Chamberlain (restored).jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Wilt_Chamberlain_(restored).jpg"
  },
  {
+  "slug": "shaq",
   "cn": "沙奎尔·奥尼尔",
   "wiki_title": "Shaquille O'Neal",
-  "thumb": "330px-TechCrunch_Disrupt_2023_-_Day_1_%28cropped%29.jpg",
-  "page": "https://en.wikipedia.org/wiki/Shaquille_O'Neal"
+  "file": "File:Shaquille O'Neal1.jpg",
+  "file_page": "https://commons.wikimedia.org/wiki/File:Shaquille_O%27Neal1.jpg"
  }
 ]
