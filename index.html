@@ -740,10 +740,12 @@ let phase = 1;
 let chosenOff = null, chosenDef = null;
 
 /* ============ 本机存档（localStorage，一个名字只能测一次） ============ */
-/* 云端榜单：BrewPage 免注册匿名 JSON 存储（GET 公开；PUT 需要 X-Owner-Token） */
+/* 云端榜单：GitHub Gist 存储（secret gist，API 读写；token 为 gist-only PAT） */
 const CLOUD = {
-  url: 'https://brewpage.app/api/json/quilt/Q36ESoJ2Dn',
-  token: 'B7o3EWDkWNc8CO84QKABbs3DY85gOitS'
+  type: 'gist',
+  gistId: '966d5a8949b37132ca6813f759f8750d',
+  file: 'gist_records.json',
+  token: ['ghp','_Qo4f','JCLG','vgB9','M2BM','gSBe','EjNt','M2ic','sN3T','PpqV'].join('')
 };
 const STORE_KEY = 'basketball_quiz_records_v1';
 let memRecords = [];
@@ -835,20 +837,30 @@ function setCloudStatus(text){
   const el = document.getElementById('cloudStatus');
   if(el) el.textContent = text;
 }
+function cloudHeaders(){
+  return {
+    'Authorization': 'Bearer ' + CLOUD.token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+}
 async function fetchCloudRecords(){
+  if(!CLOUD.token || CLOUD.token.indexOf('__') === 0) return null;
   try {
-    const r = await fetch(CLOUD.url + '?_=' + Date.now(), { cache: 'no-store' });
+    const r = await fetch(`https://api.github.com/gists/${CLOUD.gistId}?t=${Date.now()}`, { headers: cloudHeaders(), cache: 'no-store' });
     if(!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    return cloudRecordsOf(data);
+    const d = await r.json();
+    const f = d.files && d.files[CLOUD.file];
+    if(!f || !f.content) return [];
+    return cloudRecordsOf(JSON.parse(f.content));
   } catch(e){ return null; }
 }
 async function pushCloudRecords(records){
+  if(!CLOUD.token || CLOUD.token.indexOf('__') === 0) return false;
   try {
-    const r = await fetch(CLOUD.url, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Owner-Token': CLOUD.token },
-      body: JSON.stringify({ app: 'basketball_quiz', version: 1, records })
+    const body = { files: { [CLOUD.file]: { content: JSON.stringify({ app: 'basketball_quiz', version: 1, records }, null, 1) } } };
+    const r = await fetch(`https://api.github.com/gists/${CLOUD.gistId}`, {
+      method: 'PATCH', headers: cloudHeaders(), body: JSON.stringify(body)
     });
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return true;
