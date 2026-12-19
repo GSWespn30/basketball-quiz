@@ -149,7 +149,8 @@ canvas{max-width:100%}
 .rec-head{color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}
 .rec-name{font-weight:700}
 .rec-total{font-weight:800;color:var(--acc)}
-.rec-legend{cursor:pointer}
+.rec-legend, .rec-user{cursor:pointer}
+.rec-user:hover{background:rgba(255,255,255,.035)}
 .rec-legend:hover{background:rgba(255,179,71,.07)}
 .rec-legend .rec-name{color:var(--acc2)}
 .rec-row.rec-legend, .rec-row.rec-legend-head{grid-template-columns:1.1fr 1.5fr 1.5fr 1.6fr .8fr;min-width:560px}
@@ -237,7 +238,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 
   <section class="card" id="recordsCard">
     <h2>🏆 已测名单（云端共享）</h2>
-    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
+    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）；点击任意一行可查看六维图与优势特点。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
     <div id="legendDetail" style="display:none;margin-top:12px"></div>
@@ -839,6 +840,9 @@ const GENERAL = [
   M('一分钟自投自抢 · 罚球线附近中投（60 秒命中数）','进攻',[['0–2 个',1],['3–4 个',2],['5–6 个',3],['7–8 个',4],['9 个以上',5]]),
   M('一分钟自投自抢 · 篮下近距离（60 秒命中数）','进攻',[['0–4 个',1],['5–8 个',2],['9–12 个',3],['13–16 个',4],['17 个以上',5]]),
   M('半场运球上篮折返（底线—罚球线运球上篮—回底线，左右各 1 趟，计时）','进攻',[['26 秒以上',1],['23–26 秒',2],['20–23 秒',3],['17–20 秒',4],['17 秒以内',5]]),
+  T('非惯用手运球','进攻','几乎不用非惯用手','原地能运，移动就丢','能慢速推进，但不敢加速或变向','能正常速度推进并变向','与惯用手几乎无差别'),
+  T('接球稳定性','进攻','经常黄油手','接球不太稳','基本能接住','接球很稳','任何球都能接住'),
+  T('空位投篮姿势与稳定性','进攻','姿势随意，出手慢','姿势一般，出手偏慢','标准','出手快、动作稳定','标准、快速且抗干扰'),
   M('立定跳远（cm）','力量',[['180 以下',1],['180–209',2],['210–229',3],['230–249',4],['250 以上',5]]),
   M('50 米冲刺（秒）','速度',[['9.0 以上',1],['8.3–9.0',2],['7.7–8.3',3],['7.0–7.7',4],['7.0 以内',5]]),
   M('1000 米跑（分:秒）','体能',[['4′30″ 以上',1],['4′00″–4′30″',2],['3′40″–4′00″',3],['3′20″–3′40″',4],['3′20″ 以内',5]]),
@@ -847,9 +851,6 @@ const GENERAL = [
   M('平板支撑（秒）','力量',[['30 秒以下',1],['30–59 秒',2],['60–89 秒',3],['90–119 秒',4],['120 秒以上',5]]),
   M('坐位体前屈（cm）','体能',[['0 以下',1],['0–4',2],['5–9',3],['10–14',4],['15 以上',5]]),
   M('半场折返跑（底线—罚球线—底线，4 趟计时）','速度',[['22 秒以上',1],['20–22 秒',2],['18–20 秒',3],['16–18 秒',4],['16 秒以内',5]]),
-  M('30 秒波比跳（次）','体能',[['8 个以下',1],['8–11 个',2],['12–15 个',3],['16–19 个',4],['20 个以上',5]]),
-  M('30 秒开合跳（次）','体能',[['30 以下',1],['30–39',2],['40–49',3],['50–59',4],['60 以上',5]]),
-  M('1 分钟仰卧起坐（次）','力量',[['20 以下',1],['20–29',2],['30–39',3],['40–49',4],['50 以上',5]]),
   M('原地摸高（cm）','速度',[['260 以下',1],['260–279',2],['280–299',3],['300–319',4],['320 以上',5]])
 ];
 
@@ -891,14 +892,11 @@ function dimPraise(n){
   })[n] || '';
 }
 function levelOf(p){
-  if(p < 30) return {name:'刚买的球', desc:'刚起步，先从运球和罚球练起，进步空间巨大。'};
-  if(p < 45) return {name:'野球场新兵', desc:'气氛组组长，喊得响、打得少，基本功正在打底。'};
-  if(p < 58) return {name:'野球场青铜', desc:'半场能混，强度一上来就露底，练出左手和稳定中投就能往上走。'};
-  if(p < 70) return {name:'野球场白银', desc:'有一两把刷子，队伍里的稳定轮换，再打磨短板就能当主力。'};
+  if(p < 42) return {name:'野球场新兵', desc:'刚起步，先把运球、上篮这些基本功打牢。'};
+  if(p < 55) return {name:'野球场青铜', desc:'半场能混，强度一上来就露底，练出左手和稳定中投就能往上走。'};
+  if(p < 68) return {name:'野球场白银', desc:'有一两把刷子，队伍里的稳定轮换，再打磨短板就能当主力。'};
   if(p < 80) return {name:'野球场黄金', desc:'半场大腿，野球场小有名气，谁都想跟你一队。'};
-  if(p < 88) return {name:'院队 / 校队水平', desc:'放野球场属于降维打击，拼的是细节和体能分配。'};
-  if(p < 94) return {name:'校队首发 / 半职业苗子', desc:'身体和技术都在线，已经是认真练球的人。'};
-  return {name:'准职业 / 职业', desc:'你最好没在谦虚，这份问卷已经拦不住你了。'};
+  return {name:'院队水平', desc:'放野球场属于降维打击，拼的是细节和体能分配。'};
 }
 
 /* 更详细的画像描述（个人报告 + 末尾全画像图鉴共用） */
@@ -1207,7 +1205,7 @@ function renderRecords(){
     html += `<div style="overflow-x:auto"><div class="rec-row rec-head">
       <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>级别</span><span>操作</span></div>`;
     normals.forEach(r=>{
-      html += `<div class="rec-row">
+      html += `<div class="rec-row rec-user" data-name="${esc(r.name)}">
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
         <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
@@ -1251,7 +1249,7 @@ async function deleteRecordDirect(name){
   setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
 }
 
-/* 点击传奇标杆：显示六维图 + 优势 / 特点评分（不显示总评） */
+/* 点击任意记录（传奇 / 普通）：显示六维图 + 优势 / 特点评分；传奇附当赛季介绍，普通附级别 */
 function showLegendDetail(name){
   const rec = findRecord(normName(name));
   const box = document.getElementById('legendDetail');
@@ -1267,10 +1265,12 @@ function showLegendDetail(name){
       <div style="flex:1;min-width:240px">
         <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
         <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
+        ${rec.legend ? '' : `<p>🎖 级别：<b>${esc(rec.level || levelOf(rec.total).name)}</b></p>`}
         <p>强势属性 / 特点评分：</p>
         <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b>：${dimPraise(d.name)}</li>`).join('')}</ul>
       </div>
     </div>
+    ${rec.legend ? `<div class="note" style="margin:8px 0 0"><b>当赛季介绍：</b>${esc(rec.legendEval || '')}</div>` : ''}
     <div class="row-btn"><button class="ghost" onclick="document.getElementById('legendDetail').style.display='none'">收起</button></div>
   `;
   drawRadar(dimDims, 'legendRadar');
@@ -1937,14 +1937,16 @@ document.getElementById('importFile').addEventListener('change', e=>{
 });
 document.getElementById('clearBtn').addEventListener('click', clearRecords);
 document.getElementById('recordsBody').addEventListener('click', e=>{
-  const lgRow = e.target.closest('.rec-legend');
-  if(lgRow){ showLegendDetail(lgRow.dataset.name); return; }
   const btn = e.target.closest('.rec-del');
-  if(!btn) return;
-  const name = btn.dataset.name;
-  const cur = findRecord(normName(name));
-  if(cur && cur.legend){ alert('传奇标杆记录不可删除'); return; }
-  if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个昵称可以重新测。`)) deleteRecordDirect(name);
+  if(btn){
+    const name = btn.dataset.name;
+    const cur = findRecord(normName(name));
+    if(cur && cur.legend){ alert('传奇标杆记录不可删除'); return; }
+    if(confirm(`确定删除「${name}」的记录？\n会同时从本机和云端榜单移除，删除后这个昵称可以重新测。`)) deleteRecordDirect(name);
+    return;
+  }
+  const row = e.target.closest('.rec-legend, .rec-user');
+  if(row) showLegendDetail(row.dataset.name);
 });
 document.getElementById('cloudBtn').addEventListener('click', refreshFromCloud);
 refreshFromCloud();
