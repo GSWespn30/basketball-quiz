@@ -1632,11 +1632,11 @@ const OFF_RADAR_AXES = [
   ['组织', ['传球','视野','手法','策应','挡拆','组织','配合','阅读','决策','节奏','分球','突破分球','手递手']]
 ];
 const DEF_RADAR_AXES = [
-  ['护框/低位', ['护框','盖帽','干扰','垂直','沉退','顶防','低位','禁区','一防二','封盖']],
-  ['换防/协防', ['换防','协防','轮转','补位','补防','延误','挡拆','沟通','指挥','夹击','陷阱']],
-  ['抢断/预判', ['抢断','预判','站位','无球','盯人','防空切','追防','挤过']],
-  ['篮板/对抗', ['篮板','卡位','对抗','力量','身体']],
-  ['单防/外线', ['单防','贴防','外线','横移','滑步','脚步','后卫','犯规控制','closeout','扑防','不吃晃']]
+  ['单防脚步', ['单防','脚步','横向','滑步']],
+  ['贴防/干扰', ['贴防','closeout','扑防','不吃晃','干扰','犯规控制']],
+  ['协防/轮转', ['协防','轮转','补位','补防','换防','延误','挡拆','沟通','指挥','掩护']],
+  ['抢断/预判', ['抢断','预判','站位','无球','盯人','防空切','挤过','追防','绕前']],
+  ['篮板/禁区', ['篮板','卡位','护框','盖帽','低位','顶防','沉退','禁区','一防二','身体对抗','核心力量','垂直']]
 ];
 const BODY_RADAR_AXES = [
   ['柔韧', ['柔韧','坐位体前屈']],
@@ -1658,7 +1658,7 @@ function buildRadars(){
   const make = (scope, axes)=> axes.map(([name, kws])=>{
     const arr = scope.filter(x=> kws.some(k=> x.q.t.includes(k))).map(x=> x.s);
     return { name, short: name, pct: arr.length ? scoreToPct(arr.reduce((a,b)=> a + b, 0) / arr.length) : null };
-  }).map(o=>{ if(o.pct === null) o.pct = Math.round(fallbackOf(scope) * 0.5); return o; });
+  }).filter(o=> o.pct !== null);   // 只保留有题目/数据支撑的可量化轴；没覆盖的轴不画
   return {
     off: make(offScope, OFF_RADAR_AXES),
     def: make(defScope, DEF_RADAR_AXES),
@@ -1920,6 +1920,15 @@ function drawRadar(dims, canvasId){
   c.style.width = W + 'px'; c.style.height = H + 'px';
   const ctx = c.getContext('2d');
   ctx.scale(dpr, dpr);
+
+  if(dims.length < 3){
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#9aa0aa';
+    ctx.font = '14px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(dims.length ? ('可量化维度不足（仅 ' + dims.length + ' 项）') : '暂无可量化维度', W / 2, H / 2);
+    return;
+  }
 
   const n = dims.length;
   const cx = W / 2, cy = H / 2 + 4;
