@@ -154,6 +154,16 @@ canvas{max-width:100%}
 .rec-legend:hover{background:rgba(255,179,71,.07)}
 .rec-legend .rec-name{color:var(--acc2)}
 .rec-row.rec-legend, .rec-row.rec-legend-head{grid-template-columns:1.1fr 1.5fr 1.5fr 1.6fr .8fr;min-width:560px}
+.rec-row.rec-normal, .rec-row.rec-normal-head{grid-template-columns:1.05fr 1.5fr 1.5fr .9fr .7fr;min-width:560px}
+
+.slider-wrap{display:flex;align-items:center;gap:12px;padding:6px 2px}
+.slider-wrap input[type=range]{flex:1;accent-color:var(--acc);height:22px;cursor:pointer}
+.slider-val{min-width:82px;text-align:right;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+.slider-ends{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;padding:0 2px}
+.shoot-wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 2px;font-size:14px}
+.shoot-wrap label{display:flex;align-items:center;gap:6px;color:var(--txt)}
+.shoot-wrap input{width:88px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;font-size:15px;outline:none;font-family:inherit}
+.shoot-wrap input:focus{border-color:var(--acc)}
 
 .note{
   color:var(--mut);font-size:13px;border-left:3px solid var(--acc);
@@ -238,7 +248,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 
   <section class="card" id="recordsCard">
     <h2>🏆 已测名单（云端共享）</h2>
-    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）；点击任意一行可查看六维图与优势特点。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
+    <p class="hint">测完自动保存到本机并上传云端榜单；每个昵称只能测一次（云端 + 本机一起核对）；点击任意一行可查看三维雷达图与优势特点。每行右侧可删除记录（会同时删本机 + 云端，删掉后同名可重测；没有账号系统，谁都能删任意一条）。也支持导出 / 导入 JSON 手动合并</p>
     <div id="cloudStatus" class="hint" style="margin:0 0 10px">☁️ 正在连接云端榜单…</div>
     <div id="recordsBody"></div>
     <div id="legendDetail" style="display:none;margin-top:12px"></div>
@@ -837,39 +847,34 @@ const CORE_DEF = {
 
 /* ============ 通用能力 15 题（所有画像共用） ============ */
 const GENERAL = [
-  M('一分钟自投自抢 · 罚球线附近中投（60 秒命中数）','进攻',[['0–2 个',1],['3–4 个',2],['5–6 个',3],['7–8 个',4],['9 个以上',5]]),
-  M('一分钟自投自抢 · 篮下近距离（60 秒命中数）','进攻',[['0–4 个',1],['5–8 个',2],['9–12 个',3],['13–16 个',4],['17 个以上',5]]),
-  M('半场运球上篮折返（底线—罚球线运球上篮—回底线，左右各 1 趟，计时）','进攻',[['26 秒以上',1],['23–26 秒',2],['20–23 秒',3],['17–20 秒',4],['17 秒以内',5]]),
-  T('非惯用手运球','进攻','几乎不用非惯用手','原地能运，移动就丢','能慢速推进，但不敢加速或变向','能正常速度推进并变向','与惯用手几乎无差别'),
-  T('接球稳定性','进攻','经常黄油手','接球不太稳','基本能接住','接球很稳','任何球都能接住'),
-  T('空位投篮姿势与稳定性','进攻','姿势随意，出手慢','姿势一般，出手偏慢','标准','出手快、动作稳定','标准、快速且抗干扰'),
-  M('立定跳远（cm）','力量',[['180 以下',1],['180–209',2],['210–229',3],['230–249',4],['250 以上',5]]),
-  M('50 米冲刺（秒）','速度',[['9.0 以上',1],['8.3–9.0',2],['7.7–8.3',3],['7.0–7.7',4],['7.0 以内',5]]),
-  M('1000 米跑（分:秒）','体能',[['4′30″ 以上',1],['4′00″–4′30″',2],['3′40″–4′00″',3],['3′20″–3′40″',4],['3′20″ 以内',5]]),
-  M('引体向上（标准，次）','力量',[['0 个',1],['1–3 个',2],['4–6 个',3],['7–10 个',4],['11 个以上',5]]),
-  M('俯卧撑（标准，次）','力量',[['10 个以下',1],['10–19 个',2],['20–34 个',3],['35–49 个',4],['50 个以上',5]]),
-  M('平板支撑（秒）','力量',[['30 秒以下',1],['30–59 秒',2],['60–89 秒',3],['90–119 秒',4],['120 秒以上',5]]),
-  M('坐位体前屈（cm）','体能',[['0 以下',1],['0–4',2],['5–9',3],['10–14',4],['15 以上',5]]),
-  M('半场折返跑（底线—罚球线—底线，4 趟计时）','速度',[['22 秒以上',1],['20–22 秒',2],['18–20 秒',3],['16–18 秒',4],['16 秒以内',5]]),
-  M('原地摸高（cm）','速度',[['260 以下',1],['260–279',2],['280–299',3],['300–319',4],['320 以上',5]])
+  {t:'立定跳远（cm）', dim:'力量', tag:'meas', type:'slider', min:150, max:280, step:1, unit:'cm'},
+  {t:'坐位体前屈（cm）', dim:'体能', tag:'meas', type:'slider', min:-10, max:25, step:1, unit:'cm'},
+  {t:'1000 米跑（秒）', dim:'体能', tag:'meas', type:'slider', min:200, max:330, step:1, unit:'秒', invert:true},
+  {t:'50 米跑（秒）', dim:'速度', tag:'meas', type:'slider', min:6.5, max:9.5, step:0.1, unit:'秒', invert:true},
+  {t:'引体向上（次）', dim:'力量', tag:'meas', type:'slider', min:0, max:15, step:1, unit:'次'},
+  T('原地起跳碰框（能摸到哪）','速度','摸不到篮网','能摸到篮网','能摸到篮板下沿','能摸到篮筐','能扣篮（持球过框）'),
+  {t:'一分半两分球自投自抢（90 秒，填出手 / 命中数）', dim:'进攻', tag:'meas', type:'shoot'},
+  T('全场折返跑上篮 · 速度','速度','60 秒以上','50–60 秒','42–50 秒','35–42 秒','35 秒以内'),
+  {t:'全场折返跑上篮 · 稳定性', dim:'进攻', tag:'self', o:[['上篮经常不进 / 丢球',1],['偶有失误但基本能完成',3],['左右手都稳，几乎不失误',5]]},
+  T('篮球课实战水平','进攻','基本不上场，只是凑数','能上场但存在感很低','班级常规轮换','班级主力','统治班级比赛 / 院队苗子'),
+  T('运球时抬头观察（行进间运球视野）','进攻','低头看球，一被逼就丢','能运但眼睛离不开球','偶尔能抬头看一下','能抬头观察防守和队友','运球全速也能眼观六路'),
+  T('读懂对手习惯（惯用手 / 投篮热区 / 突破方向）','意识','从来不看对手','偶尔注意到','能看出对手惯用手','能记住对手习惯并针对','一眼看穿对手套路'),
+  T('规则理解与运用（走步 / 二次运球 / 三秒 / 阻挡犯规）','意识','经常被吹还一脸懵','知道基本规则但常犯','基本懂规则','懂规则还会利用规则','规则活字典，还能提醒队友'),
+  T('知道自己优缺点并调整打法','意识','从不反思','知道自己不擅长什么','知道优缺点','会根据对手调整打法','清楚自己的定位并扬长避短'),
+  T('接球前先观察队友与防守站位','意识','拿到球才看','接球后现找队友','接球前会瞟一眼','接球前就能看清局势','接球前已想好下一步')
 ];
 
 /* ============ 野球人设 & 训练处方 ============ */
 const PERSONA_TOP = {
-  '进攻':'进攻万花筒', '防守':'防守大闸', '意识':'场上军师',
-  '速度':'闪电侠', '力量':'力量怪兽', '体能':'体能怪'
+  '进攻':'进攻万花筒', '防守':'防守大闸', '身体素质':'天赋怪兽'
 };
 const PERSONA_LOW = {
-  '进攻':'进攻端还得练', '防守':'防守提款机', '意识':'球商待充值',
-  '速度':'慢半拍选手', '力量':'一碰就飞', '体能':'三分钟体力'
+  '进攻':'进攻端还得练', '防守':'防守提款机', '身体素质':'身体是革命的本钱'
 };
 const PRESC = {
   '进攻':['每天 5 组 × 10 罚球并记录命中率，不到 8 中不许走','左右手上篮各 50 次（篮下左右各 5 点，每点 10 次）','长两分五个点各 10 投，先把中距离稳定到 6 成再拉远'],
   '防守':['滑步折返 3 组 × 30 秒，全程保持低重心、手别下压','一对一防守只许滑步不许下手，防到对手失误为止','每次投篮先找人卡位再抢板，养成「先卡位后起跳」的肌肉记忆'],
-  '意识':['看球时专盯无球队员的跑位，暂停时先自己猜教练会布置什么','打半场强制自己每回合先观察 1 秒再决定传 / 投 / 突','和队友固定练挡拆两种变化（下顺 / 外弹），各跑 10 次'],
-  '速度':['绳梯 / 快速脚步练习 + 10 米冲刺，每周 3 次','防守滑步折返 3 组 × 30 秒，保持低重心','深蹲跳 / 提踵，练弹跳和启动第一步'],
-  '力量':['深蹲 / 弓步蹲 + 平板支撑，膝盖对准脚尖，改善对抗底盘','俯卧撑 / 哑铃推举循序渐进加量','每次投篮先找人卡位再抢板，习惯用身体'],
-  '体能':['每周 2 次间歇折返跑或跳绳','半场连续打时注意呼吸与强度分配，别一上来就冲死','打几局后主动跑位，把体能留到最后']
+  '身体素质':['深蹲 / 弓步蹲 + 平板支撑，膝盖对准脚尖，改善对抗底盘','每周 2 次间歇折返跑或跳绳，练耐力也练脚步','深蹲跳 / 提踵练弹跳，日常多拉伸保持柔韧']
 };
 
 /* ============ 更多点评（夸夸 + 结果分析） ============ */
@@ -888,15 +893,16 @@ function dimPraise(n){
     '意识':'球商在线：你总能看到别人看不到的机会。',
     '速度':'速度就是你的天赋武器，第一步和横移都快人一步。',
     '力量':'对抗是你的硬通货，顶得住、扛得动、抢得凶。',
-    '体能':'体能怪！打到最后几局还能保持强度，对手都开始喘了你还生龙活虎。'
+    '体能':'体能怪！打到最后几局还能保持强度，对手都开始喘了你还生龙活虎。',
+    '身体素质':'身体就是你的本钱：力量、速度、体能都在线，打到最后一节照样生猛。'
   })[n] || '';
 }
 function levelOf(p){
-  if(p < 42) return {name:'野球场新兵', desc:'刚起步，先把运球、上篮这些基本功打牢。'};
-  if(p < 55) return {name:'野球场青铜', desc:'半场能混，强度一上来就露底，练出左手和稳定中投就能往上走。'};
-  if(p < 68) return {name:'野球场白银', desc:'有一两把刷子，队伍里的稳定轮换，再打磨短板就能当主力。'};
-  if(p < 80) return {name:'野球场黄金', desc:'半场大腿，野球场小有名气，谁都想跟你一队。'};
-  return {name:'院队水平', desc:'放野球场属于降维打击，拼的是细节和体能分配。'};
+  if(p < 30) return {name:'刚买篮球', desc:'球刚到手，先把运球、上篮这些基本功练熟。'};
+  if(p < 48) return {name:'班内打打', desc:'班内友谊局能上场打两下，强度一上来还顶不住。'};
+  if(p < 72) return {name:'班赛主力', desc:'班赛里稳稳的主力，再打磨一下短板就能进院队视野。'};
+  if(p < 84) return {name:'院队之下', desc:'离院队只差一口气，校内的强度基本吃得消。'};
+  return {name:'院队水平', desc:'已经站在院队水平线上，拼的是细节和稳定性。'};
 }
 
 /* 更详细的画像描述（个人报告 + 末尾全画像图鉴共用） */
@@ -1172,10 +1178,20 @@ async function refreshFromCloud(){
   return remote;
 }
 
-function topDimsText(rec, n){
+function recordDims3(rec){
   const d = rec.dims || {};
-  return DIM_NAMES.map(k=>({k, v: d[k] || 0})).sort((a,b)=> b.v - a.v).slice(0, n || 2)
-    .map(x=> x.k).join(' · ');
+  const bodyKeys = ['身体素质','速度','力量','体能'].filter(k=> d[k] !== undefined);
+  const body = bodyKeys.length ? Math.round(bodyKeys.reduce((s,k)=> s + d[k], 0) / bodyKeys.length) : 0;
+  return [
+    { name:'进攻', short:'进攻', pct: d['进攻'] || 0 },
+    { name:'防守', short:'防守', pct: d['防守'] || 0 },
+    { name:'身体素质', short:'身体', pct: body }
+  ];
+}
+
+function topDimsText(rec, n){
+  return recordDims3(rec).slice().sort((a,b)=> b.pct - a.pct).slice(0, n || 2)
+    .map(x=> x.name).join(' · ');
 }
 
 function renderRecords(){
@@ -1187,7 +1203,7 @@ function renderRecords(){
   let html = '';
   if(legends.length){
     html += `<div class="box" style="margin-bottom:12px;border-color:rgba(255,179,71,.35)">
-      <h3>👑 传奇标杆（基准线）· 点击查看六维图 / 优势属性评分（不可删除）</h3>
+      <h3>👑 传奇标杆（基准线）· 点击查看三维雷达图 / 优势属性评分（不可删除）</h3>
       <div style="overflow-x:auto"><div class="rec-row rec-head rec-legend-head">
         <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>优势属性</span><span>详情</span></div>`;
     legends.forEach(r=>{
@@ -1202,16 +1218,14 @@ function renderRecords(){
     html += `</div></div>`;
   }
   if(normals.length){
-    html += `<div style="overflow-x:auto"><div class="rec-row rec-head">
-      <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>进攻</span><span>防守</span><span>通用</span><span>总分</span><span>级别</span><span>操作</span></div>`;
+    html += `<div style="overflow-x:auto"><div class="rec-row rec-head rec-normal-head">
+      <span>昵称</span><span>进攻画像</span><span>防守画像</span><span>级别</span><span>操作</span></div>`;
     normals.forEach(r=>{
-      html += `<div class="rec-row rec-user" data-name="${esc(r.name)}">
+      html += `<div class="rec-row rec-user rec-normal" data-name="${esc(r.name)}">
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
         <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
-        <span>${r.offPct}</span><span>${r.defPct}</span><span>${r.genPct}</span>
-        <span class="rec-total">${r.total}</span>
-        <span>${esc(r.level || levelOf(r.total).name)}</span>
+        <span style="color:var(--acc2)">${esc(r.level || levelOf(r.total).name)}</span>
         <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
       </div>`;
     });
@@ -1249,12 +1263,12 @@ async function deleteRecordDirect(name){
   setCloudStatus('🗑 删除「' + name + '」：' + cloudMsg);
 }
 
-/* 点击任意记录（传奇 / 普通）：显示六维图 + 优势 / 特点评分；传奇附当赛季介绍，普通附级别 */
+/* 点击任意记录（传奇 / 普通）：显示三维雷达图 + 优势 / 特点评分；传奇附当赛季介绍，普通附级别 */
 function showLegendDetail(name){
   const rec = findRecord(normName(name));
   const box = document.getElementById('legendDetail');
   if(!rec || !box) return;
-  const dimDims = DIM_NAMES.map(n=>({name:n, short:n, pct: (rec.dims && rec.dims[n]) || 0}));
+  const dimDims = recordDims3(rec);
   const sorted = [...dimDims].sort((a,b)=> b.pct - a.pct);
   box.style.display = 'block';
   box.className = 'box';
@@ -1341,15 +1355,35 @@ function renderScoreCard(list, wrapId, prefix, codePrefix, idPrefix){
     const tcls = q.tag === 'meas' ? 't-meas' : 't-self';
     const div = document.createElement('div');
     div.className = 'q'; div.id = `${idPrefix}-${i}`;
-    let html = `<div class="qt"><span class="qn">${codePrefix}${i+1}</span><span>${q.t}</span><span class="qtag ${tcls}">${TAGNAME[q.tag]}</span></div><div class="opts">`;
-    q.o.forEach(([label, score])=>{
-      html += `<label class="opt">
-        <input type="radio" name="${prefix}${i}" value="${score}" data-label="${label.replace(/"/g,'&quot;')}">
-        <span>${label}</span>
-      </label>`;
-    });
-    html += `</div>`;
-    div.innerHTML = html;
+    const name = `${prefix}${i}`;
+    if(q.type === 'slider'){
+      const fmt = v => (q.step < 1 ? (+v).toFixed(1) : Math.round(v)) + (q.unit || '');
+      const mid = (q.min + q.max) / 2;
+      div.innerHTML = `<div class="qt"><span class="qn">${codePrefix}${i+1}</span><span>${q.t}</span><span class="qtag ${tcls}">${TAGNAME[q.tag]}</span></div>
+        <div class="slider-wrap">
+          <input type="range" class="slider" name="${name}" min="${q.min}" max="${q.max}" step="${q.step}" value="${mid}"
+            data-invert="${q.invert ? 1 : 0}" data-unit="${q.unit || ''}" data-step="${q.step}">
+          <span class="slider-val" id="sv-${idPrefix}-${i}">${fmt(mid)}</span>
+        </div>
+        <div class="slider-ends"><span>${fmt(q.min)}</span><span>拖动滑块评分${q.invert ? '（越低越好）' : '（越高越好）'}</span><span>${fmt(q.max)}</span></div>`;
+    } else if(q.type === 'shoot'){
+      div.innerHTML = `<div class="qt"><span class="qn">${codePrefix}${i+1}</span><span>${q.t}</span><span class="qtag ${tcls}">${TAGNAME[q.tag]}</span></div>
+        <div class="shoot-wrap">
+          <label>出手数 <input type="number" class="shoot-in" name="${name}" data-field="att" min="0" max="60" step="1" placeholder="如 14"></label>
+          <label>命中数 <input type="number" class="shoot-in" name="${name}" data-field="make" min="0" max="60" step="1" placeholder="如 6"></label>
+          <span class="slider-val" id="sv-${idPrefix}-${i}">填出手 / 命中数</span>
+        </div>`;
+    } else {
+      let html = `<div class="qt"><span class="qn">${codePrefix}${i+1}</span><span>${q.t}</span><span class="qtag ${tcls}">${TAGNAME[q.tag]}</span></div><div class="opts">`;
+      q.o.forEach(([label, score])=>{
+        html += `<label class="opt">
+          <input type="radio" name="${name}" value="${score}" data-label="${label.replace(/"/g,'&quot;')}">
+          <span>${label}</span>
+        </label>`;
+      });
+      html += `</div>`;
+      div.innerHTML = html;
+    }
     wrap.appendChild(div);
   });
 }
@@ -1398,6 +1432,45 @@ document.addEventListener('change', e=>{
     document.getElementById(`${idMap[el.name[0]]}-${el.name.slice(1)}`).classList.remove('miss');
   }
   updateProgress();
+});
+
+/* 滑块 / 自投自抢输入 → 换算为 1–5 分写入 answers */
+function scoreAnswerSet(name, score, label){
+  answers[name] = { score, label };
+  const idMap = { o:'ob', d:'db', g:'gb' };
+  const el = document.getElementById(`${idMap[name[0]]}-${name.slice(1)}`);
+  if(el) el.classList.remove('miss');
+  updateProgress();
+}
+document.addEventListener('input', e=>{
+  const el = e.target;
+  if(el.classList.contains('slider')){
+    const mn = parseFloat(el.min), mx = parseFloat(el.max), v = parseFloat(el.value);
+    const inv = el.dataset.invert === '1';
+    const raw = inv ? (mx - v) / (mx - mn) : (v - mn) / (mx - mn);
+    const score = Math.round((1 + 4 * Math.max(0, Math.min(1, raw))) * 100) / 100;
+    const step = parseFloat(el.dataset.step || '1');
+    const label = (step < 1 ? v.toFixed(1) : Math.round(v)) + (el.dataset.unit || '');
+    const out = document.getElementById('sv-gb-' + el.name.slice(1));
+    if(out) out.textContent = label;
+    scoreAnswerSet(el.name, score, label);
+  } else if(el.classList.contains('shoot-in')){
+    const name = el.name;
+    const wrap = el.closest('.shoot-wrap');
+    const attEl = wrap.querySelector('[data-field="att"]'), makeEl = wrap.querySelector('[data-field="make"]');
+    const att = parseInt(attEl.value, 10), make = parseInt(makeEl.value, 10);
+    const out = document.getElementById('sv-gb-' + name.slice(1));
+    if(Number.isInteger(att) && Number.isInteger(make) && att > 0 && make >= 0 && make <= att){
+      const score = make <= 2 ? 1 : make <= 4 ? 2 : make <= 7 ? 3 : make <= 10 ? 4 : 5;
+      const pct = Math.round(make / att * 100);
+      const label = `${att} 投 ${make} 中（${pct}%）`;
+      if(out) out.textContent = label;
+      scoreAnswerSet(name, score, label);
+    } else {
+      if(out) out.textContent = '出手需 >0，命中不能大于出手';
+      if(answers[name]){ delete answers[name]; updateProgress(); }
+    }
+  }
 });
 
 /* ============ 阶段一 → 阶段二 ============ */
@@ -1501,11 +1574,17 @@ function computeAll(){
     dimCnt[d] = (dimCnt[d] || 0) + 1;
   });
   addDim(offList, 'o'); addDim(defList, 'd'); addDim(GENERAL, 'g');
-  const dims = DIM_NAMES.map(n=>({
-    name: n, short: n,
-    pct: dimCnt[n] ? scoreToPct(dimSum[n] / dimCnt[n]) : 0
-  }));
-  return { offList, defList, offPct, defPct, genPct, total, dims };
+  const sixNames = ['进攻','防守','意识','速度','力量','体能'];
+  const dims6 = sixNames.map(n=>({ name:n, short:n, pct: dimCnt[n] ? scoreToPct(dimSum[n] / dimCnt[n]) : 0 }));
+  // 三维雷达：进攻 / 防守 / 身体素质（身体素质 = 体能与对抗类题目合并）
+  const bSum = (dimSum['身体素质']||0) + (dimSum['速度']||0) + (dimSum['力量']||0) + (dimSum['体能']||0);
+  const bCnt = (dimCnt['身体素质']||0) + (dimCnt['速度']||0) + (dimCnt['力量']||0) + (dimCnt['体能']||0);
+  const dims = [
+    { name:'进攻', short:'进攻', pct: dimCnt['进攻'] ? scoreToPct(dimSum['进攻'] / dimCnt['进攻']) : 0 },
+    { name:'防守', short:'防守', pct: dimCnt['防守'] ? scoreToPct(dimSum['防守'] / dimCnt['防守']) : 0 },
+    { name:'身体素质', short:'身体', pct: bCnt ? scoreToPct(bSum / bCnt) : 0 }
+  ];
+  return { offList, defList, offPct, defPct, genPct, total, dims, dims6 };
 }
 
 function extremesOf(offList, defList){
@@ -1565,7 +1644,7 @@ async function generateReport(){
     return;
   }
 
-  const { offPct, defPct, genPct, total, dims } = computeAll();
+  const { offPct, defPct, genPct, total, dims, dims6 } = computeAll();
   const lvl = levelOf(total);
   const info = getInfo();
   const sortedDims = [...dims].sort((a,b)=> b.pct - a.pct);
@@ -1573,8 +1652,8 @@ async function generateReport(){
   const persona = `${PERSONA_TOP[top.name]} · ${PERSONA_LOW[low.name]}`;
   const { hi, lo } = extremesOf(offList, defList);
 
-  const offFits = archetypeFits(OFF_ARCHETYPES, 'off', dims);
-  const defFits = archetypeFits(DEF_ARCHETYPES, 'def', dims);
+  const offFits = archetypeFits(OFF_ARCHETYPES, 'off', dims6);
+  const defFits = archetypeFits(DEF_ARCHETYPES, 'def', dims6);
   const offMain = offFits.find(a=> a.key === chosenOff.key) || offFits[0];
   const offSec = offFits.find(a=> a.key !== offMain.key) || offFits[1];
   const defMain = defFits.find(a=> a.key === chosenDef.key) || defFits[0];
@@ -1595,7 +1674,10 @@ async function generateReport(){
       <span class="vl">${a.fit}%</span>
     </div>`).join('');
 
-  const styleTags = [2,4,20,21].flatMap(pi=>
+  const offTags = [2,4].flatMap(pi=>
+    ((answers[`p${pi}`] && answers[`p${pi}`].picks) || []).map(p=>`<span class="chip">${p.label}</span>`)
+  ).join('');
+  const defTags = [20,21].flatMap(pi=>
     ((answers[`p${pi}`] && answers[`p${pi}`].picks) || []).map(p=>`<span class="chip">${p.label}</span>`)
   ).join('');
 
@@ -1620,8 +1702,12 @@ async function generateReport(){
       <h3>✨ 综合点评</h3>
       <p><b>${scoreTalk(total)}</b></p>
       <p>你的常打球局是「${esc(scene)}」，所有分数都按这个圈子的相对水平来算。</p>
-      <p>进攻端你拿的是「${offMain.name}」的剧本，像 ${offFirst} 一样打球${offDual ? `（同时还有 ${offDual.name} 的双重身份）` : ''}；防守端你是「${defDisplay}」，有 ${defFirst} 那股劲儿——你的球风就是：${offMain.name} + ${defDisplay}。</p>
-      <p>六维里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
+      <p>【进攻画像】你拿的是「${offMain.name}」的剧本，像 ${offFirst} 一样打球。${offMain.desc}</p>
+      <p style="color:var(--mut);font-size:13px">${DESC_LONG[offMain.key] || ''}</p>
+      ${offDual ? `<p style="color:var(--acc2)">⚔️ 双重身份：${offDual.emoji} ${offDual.name}（契合度 ${offDual.fit}%，与主画像只差 ${Math.abs(offMain.fit - offDual.fit)} 分）。${offDual.desc} ${DESC_LONG[offDual.key] || ''}</p>` : ''}
+      <p>【防守画像】你是「${defDisplay}」，有 ${defFirst} 那股劲儿。${defMain.desc}</p>
+      <p style="color:var(--mut);font-size:13px">${DESC_LONG[defMain.key] || ''}</p>
+      <p>三维雷达里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
       <p>🎖 当前级别：<b>${lvl.name}</b> · ${lvl.desc}</p>
     </div>`;
   // 本段后面报告 HTML 里用到 defDisplay / offDual
@@ -1641,6 +1727,7 @@ async function generateReport(){
       <p style="color:var(--mut);font-size:13px">${DESC_LONG[offMain.key] || ''}</p>
       <p style="color:var(--mut);font-size:13px">参考模板：${offMain.player}</p>
       <p style="color:var(--mut);font-size:13px">${offDual ? `⚔️ 双重身份：${offDual.emoji} ${offDual.name}（契合度 ${offDual.fit}%，与主画像差距仅 ${Math.abs(offMain.fit - offDual.fit)} 分）` : `副画像：${offSec.emoji} ${offSec.name}（契合度 ${offSec.fit}%）`}</p>
+      <div class="chips">${offTags}</div>
     </div>
     <div class="box" style="margin-bottom:12px">
       <div class="arch-head def">防守画像：${defMain.emoji} ${defDisplay}（契合度 ${defMain.fit}%）${defWeak ? ' · 弱化档' : ''}</div>
@@ -1648,7 +1735,7 @@ async function generateReport(){
       <p style="color:var(--mut);font-size:13px">${DESC_LONG[defMain.key] || ''}</p>
       <p style="color:var(--mut);font-size:13px">参考模板：${defMain.player}</p>
       <p style="color:var(--mut);font-size:13px">副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）</p>
-      <div class="chips">${styleTags}</div>
+      <div class="chips">${defTags}</div>
     </div>
     <div class="box" style="margin-bottom:12px">
       <h3>💪 能力总览</h3>
@@ -1748,6 +1835,7 @@ function drawRadar(dims, canvasId){
   const cx = W / 2, cy = H / 2 + 4;
   const R = W * 0.30;
   const ang = i => -Math.PI/2 + i * 2 * Math.PI / n;
+  const exagg = p => Math.min(100, (p || 0) * 1.10 + 4);   // 雷达略夸张一点，更好看
 
   for(let lv = 1; lv <= 5; lv++){
     const rr = R * lv / 5;
@@ -1773,7 +1861,7 @@ function drawRadar(dims, canvasId){
 
   ctx.beginPath();
   dims.forEach((r, i)=>{
-    const rr = R * Math.max(r.pct, 0) / 100;
+    const rr = R * exagg(r.pct) / 100;
     const x = cx + rr * Math.cos(ang(i));
     const y = cy + rr * Math.sin(ang(i));
     i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
@@ -1786,7 +1874,7 @@ function drawRadar(dims, canvasId){
   ctx.stroke();
 
   dims.forEach((r, i)=>{
-    const rr = R * Math.max(r.pct, 0) / 100;
+    const rr = R * exagg(r.pct) / 100;
     const x = cx + rr * Math.cos(ang(i));
     const y = cy + rr * Math.sin(ang(i));
     ctx.beginPath();
@@ -1824,7 +1912,7 @@ function buildText(o){
   L.push('—— 综合点评 ——');
   L.push(scoreTalk(total));
   L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}）${offFits && offMain && offSec && Math.abs(offMain.fit - offSec.fit) <= 5 ? '（双重身份：' + offSec.name + '）' : ''}，防守端你是「${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
-  L.push(`六维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
+  L.push(`三维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
   L.push(`🎖 级别：${levelOf(total).name} · ${levelOf(total).desc}`);
   L.push('');
   L.push('—— 打球画像 ——');
