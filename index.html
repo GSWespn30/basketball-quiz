@@ -593,7 +593,7 @@ const DEF_ARCHETYPES = [
    desc:'蹲坑护框、垂直起跳、协防补位，防守端一夫当关，逼得对手只能在外面投。',
    need:{'防守':0.65,'意识':0.15,'身体素质':0.20},
    pos:['中锋','大前锋','内外摇摆'],
-   keys:['rim-protect','drop','rim-vertical','rim-chase','offball-help','post-def','reb-boxout','role-bluecollar','tpl-gobert','nick-defender','nick-rebounder']},
+   keys:['rim-protect','drop','rim-vertical','rim-chase','offball-help','post-def','reb-boxout','def-sag','role-bluecollar','tpl-gobert','nick-defender','nick-rebounder']},
   {key:'post-defender', name:'低位铁闸（顶防苦力）', emoji:'💪', weakName:'低位顶防者',
    player:'PJ·塔克 / 本·华莱士 / 史蒂文·亚当斯',
    desc:'下盘稳、有力量，低位顶防、绕前不让接球，专门干扛大个的脏活累活。',
@@ -611,7 +611,7 @@ const DEF_ARCHETYPES = [
    desc:'卡位、判断落点、抢攻防篮板，二次进攻和肉搏对抗全靠你。',
    need:{'防守':0.35,'意识':0.25,'身体素质':0.40},
    pos:['大前锋','中锋','内外摇摆'],
-   keys:['reb-boxout','reb-read','reb-crash','rim-body','rim-box','post-def','drop','role-bluecollar','tpl-gobert','tpl-capela','nick-rebounder','contact-absorb']}
+   keys:['reb-boxout','reb-read','reb-crash','rim-body','rim-box','post-def','drop','def-sag','role-bluecollar','tpl-gobert','tpl-capela','nick-rebounder','contact-absorb']}
 ];
 
 /* ============ 进攻画像专属核心能力（12 题 × 12 类） ============ */
@@ -863,6 +863,9 @@ const GENERAL_BASE = [
   {t:'全场折返跑上篮 · 稳定性', dim:'进攻', tag:'self', o:[['上篮经常不进 / 丢球',1],['偶有失误但基本能完成',3],['左右手都稳，几乎不失误',5]]},
   T('篮球课实战水平','进攻','基本不上场，只是凑数','能上场但存在感很低','班级常规轮换','班级主力','统治班级比赛 / 院队苗子')
 ];
+/* 全场折返跑上篮两项降权 0.5：只是速度/上篮的侧面指标，不该在 15 道通用题里占满两份权重 */
+GENERAL_BASE[7].w = 0.5;   // 全场折返跑上篮 · 速度
+GENERAL_BASE[8].w = 0.5;   // 全场折返跑上篮 · 稳定性
 let GENERAL = GENERAL_BASE.slice();
 
 /* ============ 野球人设 & 训练处方 ============ */
@@ -1088,6 +1091,7 @@ function normalizeRec(r){
     offKey: r.offKey || '', offName: String(r.offName || '—'), offEmoji: r.offEmoji || '', offFit: num(r.offFit),
     offDualName: String(r.offDualName || ''), offDualEmoji: String(r.offDualEmoji || ''),
     defKey: r.defKey || '', defName: String(r.defName || '—'), defEmoji: r.defEmoji || '', defFit: num(r.defFit),
+    defDualName: String(r.defDualName || ''), defDualEmoji: String(r.defDualEmoji || ''),
     offPct: num(r.offPct), defPct: num(r.defPct), genPct: num(r.genPct),
     total: +total.toFixed(1), level: levelOf(total, r.scene).name,
     dims: (r.dims && typeof r.dims === 'object') ? r.dims : {},
@@ -1229,7 +1233,7 @@ function renderRecords(){
       html += `<div class="rec-row rec-legend" data-name="${esc(r.name)}">
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
-        <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
+        <span>${r.defEmoji || ''} ${esc(r.defName)}${r.defDualName ? ' + ' + esc(r.defDualName) : ''}</span>
         <span style="color:var(--acc2)">${esc(topDimsText(r, 2))}</span>
         <span style="color:var(--acc2);font-size:12px">点击查看 →</span>
       </div>`;
@@ -1243,7 +1247,7 @@ function renderRecords(){
       html += `<div class="rec-row rec-user rec-normal" data-name="${esc(r.name)}">
         <span class="rec-name">${esc(r.name)}</span>
         <span>${r.offEmoji || ''} ${esc(r.offName)}${r.offDualName ? ' + ' + esc(r.offDualName) : ''}</span>
-        <span>${r.defEmoji || ''} ${esc(r.defName)}</span>
+        <span>${r.defEmoji || ''} ${esc(r.defName)}${r.defDualName ? ' + ' + esc(r.defDualName) : ''}</span>
         <span style="color:var(--acc2)">${esc(levelOf(r.total, r.scene).name)}</span>
         <span><button class="rec-del" data-name="${esc(r.name)}">删除</button></span>
       </div>`;
@@ -1304,7 +1308,7 @@ function showLegendDetail(name){
     ${radarHTML}
     <div>
       <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualEmoji || '') + ' ' + esc(rec.offDualName) + '（双重身份）' : ''}</p>
-      <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}</p>
+      <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}${rec.defDualName ? ' + ' + esc(rec.defDualEmoji || '') + ' ' + esc(rec.defDualName) + '（双重身份）' : ''}</p>
       ${rec.legend ? '' : `<p>🎖 级别（按「${esc(rec.scene || '班级比赛')}」场景标准）：<b>${esc(levelOf(rec.total, rec.scene).name)}</b></p>`}
       <p>强势属性 / 特点评分：</p>
       <ul>${sorted.slice(0,3).map(d=>`<li><b>${d.name}</b>：${dimPraise(d.name)}</li>`).join('')}</ul>
@@ -1351,8 +1355,8 @@ function showExistingRecord(rec){
     <div class="note">「${esc(rec.name)}」这个昵称已经测过啦——一个昵称只能测一次。下面是 TA 的存档结果：</div>
     <div class="box">
       <div class="arch-head">${esc(rec.name)} 的存档</div>
-      <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}（契合度 ${rec.offFit}%）</p>
-      <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}（契合度 ${rec.defFit}%）</p>
+      <p>进攻画像：${rec.offEmoji || ''} ${esc(rec.offName)}${rec.offDualName ? ' + ' + esc(rec.offDualName) : ''}（契合度 ${rec.offFit}%）</p>
+      <p>防守画像：${rec.defEmoji || ''} ${esc(rec.defName)}${rec.defDualName ? ' + ' + esc(rec.defDualName) : ''}（契合度 ${rec.defFit}%）</p>
       <p>进攻核心 ${rec.offPct} · 防守核心 ${rec.defPct} · 通用能力 ${rec.genPct} · 总分 <b>${rec.total}</b>${rec.scene ? ' · 常打球局：' + esc(rec.scene) : ''}</p>
       <p style="color:var(--mut);font-size:12px">测试时间：${new Date(rec.ts).toLocaleString()}</p>
     </div>`;
@@ -1536,6 +1540,7 @@ async function enterPhase2(){
   chosenDef = defFits[0];
   // 双重身份：前两名契合度差距 ≤ 5 分则两者都算
   const offDual = dualOf(offFits[0], offFits[1]);
+  const defDual = dualOf(defFits[0], defFits[1]);
   // 背景球星换成画像的代表球员：左进攻代表、右防守代表
   setBgPlayers(chosenOff.player.split('/')[0].trim(), chosenDef.player.split('/')[0].trim());
   const offList = CORE_OFF[chosenOff.key];
@@ -1550,12 +1555,15 @@ async function enterPhase2(){
     `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）` +
     (offDual ? ` · ⚔️ <b>双重身份：${offDual.emoji} ${offDual.name}</b>（${offDual.fit}%，差距仅 ${offFits[0].fit - offDual.fit} 分）`
              : ` · 副画像：${offFits[1].emoji} ${offFits[1].name}（${offFits[1].fit}%）`) +
-    `<br>防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）· 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）<br>
+    `<br>防守画像：<b>${chosenDef.emoji} ${chosenDef.name}</b>（风格契合度 ${chosenDef.fit}%）` +
+    (defDual ? ` · ⚔️ <b>双重身份：${defDual.emoji} ${defDual.name}</b>（${defDual.fit}%，差距仅 ${defFits[0].fit - defDual.fit} 分）`
+             : ` · 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）`) +
+    `<br>
      下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道通用题（6 项体测 + 4 道篮球水平 + 5 道第二优势画像「${offSecond.name}」专属题）；全部按你和水平相近的球友打球时的表现来选。`;
 
   document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}` + (offDual ? `（双重身份：${offDual.name}）` : '');
   document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 12 题`;
-  document.getElementById('defCoreTitle').textContent = `防守画像专属核心能力 · ${chosenDef.name}`;
+  document.getElementById('defCoreTitle').textContent = `防守画像专属核心能力 · ${chosenDef.name}` + (defDual ? `（双重身份：${defDual.name}）` : '');
   document.getElementById('defCoreHint').textContent = `按你的防守画像定制，共 8 题`;
 
   renderScoreCard(offList, 'offQs', 'o', '进', 'ob');
@@ -1580,9 +1588,9 @@ function scoreToPct(avg){
   return PCT_MAP[lo] + (avg - lo) * (PCT_MAP[hi] - PCT_MAP[lo]);
 }
 function ptsOf(list, prefix){
-  let sum = 0;
-  list.forEach((q, i)=>{ sum += answers[`${prefix}${i}`].score; });
-  return scoreToPct(sum / list.length);
+  let sum = 0, wsum = 0;
+  list.forEach((q, i)=>{ const w = q.w || 1; sum += w * answers[`${prefix}${i}`].score; wsum += w; });
+  return scoreToPct(sum / wsum);
 }
 
 /* 六维：进攻 / 防守 / 意识 / 速度 / 力量 / 体能（“身体素质”类题目按关键词拆到后三维） */
@@ -1604,10 +1612,11 @@ function computeAll(){
   const total = 0.40 * offPct + 0.35 * defPct + 0.25 * genPct;
   const dimSum = {}, dimCnt = {};
   const addDim = (list, prefix)=> list.forEach((q, i)=>{
+    const w = q.w || 1;
     const s = answers[`${prefix}${i}`].score;
     const d = dimOf(q);
-    dimSum[d] = (dimSum[d] || 0) + s;
-    dimCnt[d] = (dimCnt[d] || 0) + 1;
+    dimSum[d] = (dimSum[d] || 0) + w * s;
+    dimCnt[d] = (dimCnt[d] || 0) + w;
   });
   addDim(offList, 'o'); addDim(defList, 'd'); addDim(GENERAL, 'g');
   const sixNames = ['进攻','防守','意识','速度','力量','体能'];
@@ -1629,7 +1638,7 @@ const OFF_RADAR_AXES = [
   ['控运', ['运球','控运','护球','变向','过人','持球']],
   ['终结', ['终结','上篮','扣篮','篮下','抛投','空接','勾手','吃饼','近距离','隔人']],
   ['无球', ['无球','跑位','空切','接球','掩护']],
-  ['组织', ['传球','视野','手法','策应','挡拆','组织','配合','阅读','决策','节奏','分球','突破分球','手递手']]
+  ['组织', ['传球','视野','手法','策应','挡拆','组织','配合','阅读','决策','节奏','突破分球','手递手']]
 ];
 const DEF_RADAR_AXES = [
   ['单防脚步', ['单防','脚步','横向','滑步']],
@@ -1656,8 +1665,10 @@ function buildRadars(){
   const bodyScope = scored.filter(x=> ['身体素质','速度','力量','体能'].includes(dOf(x)));
   const fallbackOf = scope => scope.length ? scoreToPct(scope.reduce((a,x)=> a + x.s, 0) / scope.length) : 0;
   const make = (scope, axes)=> axes.map(([name, kws])=>{
-    const arr = scope.filter(x=> kws.some(k=> x.q.t.includes(k))).map(x=> x.s);
-    return { name, short: name, pct: arr.length ? scoreToPct(arr.reduce((a,b)=> a + b, 0) / arr.length) : null };
+    const it = scope.filter(x=> kws.some(k=> x.q.t.includes(k)));
+    const wsum = it.reduce((a,x)=> a + (x.q.w || 1), 0);
+    const avg = wsum ? it.reduce((a,x)=> a + (x.q.w || 1) * x.s, 0) / wsum : 0;
+    return { name, short: name, pct: it.length ? scoreToPct(avg) : null };
   }).filter(o=> o.pct !== null);   // 只保留有题目/数据支撑的可量化轴；没覆盖的轴不画
   return {
     off: make(offScope, OFF_RADAR_AXES),
@@ -1744,6 +1755,7 @@ async function generateReport(){
   const defMain = defFits.find(a=> a.key === chosenDef.key) || defFits[0];
   const defSec = defFits.find(a=> a.key !== defMain.key) || defFits[1];
   const offDual = dualOf(offMain, offSec);
+  const defDual = dualOf(defMain, defSec);
   // 防守相对较弱（<72）时用弱化称呼（领防者 / 协防者 / 护框者 / 篮板手…）
   const defWeak = defPct < 72;
   const defDisplay = defWeak ? (defMain.weakName || defMain.name) : defMain.name;
@@ -1792,6 +1804,7 @@ async function generateReport(){
       ${offDual ? `<p style="color:var(--acc2)">⚔️ 双重身份：${offDual.emoji} ${offDual.name}（契合度 ${offDual.fit}%，与主画像只差 ${Math.abs(offMain.fit - offDual.fit)} 分）。${offDual.desc} ${DESC_LONG[offDual.key] || ''}</p>` : ''}
       <p>【防守画像】你是「${defDisplay}」，有 ${defFirst} 那股劲儿。${defMain.desc}</p>
       <p style="color:var(--mut);font-size:13px">${DESC_LONG[defMain.key] || ''}</p>
+      ${defDual ? `<p style="color:var(--acc2)">⚔️ 双重身份：${defDual.emoji} ${defDual.name}（契合度 ${defDual.fit}%，与主画像只差 ${Math.abs(defMain.fit - defDual.fit)} 分）。${defDual.desc} ${DESC_LONG[defDual.key] || ''}</p>` : ''}
       <p>三维雷达里最强的是「${top.name}」拿到 ${top.pct.toFixed(0)} 分：${dimPraise(top.name)}</p>
       <p>🎖 当前级别（按「${esc(scene)}」场景标准）：<b>${lvl.name}</b> · ${lvl.desc}</p>
     </div>`;
@@ -1815,11 +1828,11 @@ async function generateReport(){
       <div class="chips">${offTags}</div>
     </div>
     <div class="box" style="margin-bottom:12px">
-      <div class="arch-head def">防守画像：${defMain.emoji} ${defDisplay}（契合度 ${defMain.fit}%）${defWeak ? ' · 弱化档' : ''}</div>
+      <div class="arch-head def">防守画像：${defMain.emoji} ${defDisplay}（契合度 ${defMain.fit}%）${defWeak ? ' · 弱化档' : ''}${defDual ? ' ⚔️ 双重身份' : ''}</div>
       <p>${defMain.desc}</p>
       <p style="color:var(--mut);font-size:13px">${DESC_LONG[defMain.key] || ''}</p>
       <p style="color:var(--mut);font-size:13px">参考模板：${defMain.player}</p>
-      <p style="color:var(--mut);font-size:13px">副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）</p>
+      <p style="color:var(--mut);font-size:13px">${defDual ? `⚔️ 双重身份：${defDual.emoji} ${defDual.name}（契合度 ${defDual.fit}%，与主画像差距仅 ${Math.abs(defMain.fit - defDual.fit)} 分）` : `副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）`}</p>
       <div class="chips">${defTags}</div>
     </div>
     <div class="box" style="margin-bottom:12px">
@@ -1889,6 +1902,7 @@ async function generateReport(){
     offKey: chosenOff.key, offName: offMain.name, offEmoji: offMain.emoji, offFit: offMain.fit,
     offDualName: offDual ? offDual.name : '', offDualEmoji: offDual ? offDual.emoji : '',
     defKey: chosenDef.key, defName: defDisplay, defEmoji: defMain.emoji, defFit: defMain.fit,
+    defDualName: defDual ? defDual.name : '', defDualEmoji: defDual ? defDual.emoji : '',
     offPct: Math.round(offPct), defPct: Math.round(defPct), genPct: Math.round(genPct),
     total: +total.toFixed(1), level: lvl.name,
     dims: dims.reduce((o,d)=>{ o[d.name] = Math.round(d.pct); return o; }, {}),
@@ -2010,12 +2024,13 @@ function buildText(o){
   L.push('');
   L.push('—— 综合点评 ——');
   L.push(scoreTalk(total));
-  L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}）${offFits && offMain && offSec && Math.abs(offMain.fit - offSec.fit) <= 5 ? '（双重身份：' + offSec.name + '）' : ''}，防守端你是「${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}」（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
+  L.push(`进攻端你是「${offMain.name}」的剧本（像 ${offMain.player.split('/')[0].trim()}）${offFits && offMain && offSec && Math.abs(offMain.fit - offSec.fit) <= 5 ? '（双重身份：' + offSec.name + '）' : ''}，防守端你是「${defPct < 72 ? (defMain.weakName || defMain.name) : defMain.name}」${Math.abs(defMain.fit - defSec.fit) <= 5 ? '（双重身份：' + defSec.name + '）' : ''}（有 ${defMain.player.split('/')[0].trim()} 那股劲儿）。`);
   L.push(`三维里最强的是「${sortedDims[0].name}」${sortedDims[0].pct.toFixed(0)} 分：${dimPraise(sortedDims[0].name)}`);
   L.push(`🎖 级别（按「${info.scene || '班级比赛'}」场景标准）：${levelOf(total, info.scene).name} · ${levelOf(total, info.scene).desc}`);
   L.push('');
   L.push('—— 打球画像 ——');
   const offDualT = dualOf(offMain, offSec);
+  const defDualT = dualOf(defMain, defSec);
   const defWeakT = defPct < 72;
   const defDisplayT = defWeakT ? (defMain.weakName || defMain.name) : defMain.name;
   L.push(`进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）`);
@@ -2025,7 +2040,8 @@ function buildText(o){
   L.push(offMain.desc);
   L.push(DESC_LONG[offMain.key] || '');
   L.push(`防守画像：${defMain.emoji} ${defDisplayT}（契合度 ${defMain.fit}%${defWeakT ? '，弱化档' : ''}）`);
-  L.push(`防守副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）`);
+  if(defDualT) L.push(`防守双重身份：${defDualT.emoji} ${defDualT.name}（契合度 ${defDualT.fit}%）`);
+  else L.push(`防守副画像：${defSec.emoji} ${defSec.name}（契合度 ${defSec.fit}%）`);
   L.push(`防守模板：${defMain.player}`);
   L.push(defMain.desc);
   L.push(DESC_LONG[defMain.key] || '');
