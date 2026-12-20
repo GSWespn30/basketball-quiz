@@ -185,7 +185,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
 <div class="wrap">
   <header>
     <h1>🏀 篮球水平测评问卷</h1>
-    <p>25 道画像题 → 判定进攻画像 + 防守画像 → 12 题进攻核心 + 8 题防守核心 + 15 题通用能力 · 共 60 题 · 半场 3v3 / 4v4 场景</p>
+    <p>25 道画像题 → 判定进攻画像 + 防守画像 → 12 题进攻核心 + 8 题防守核心 + 通用能力（11–15 题）· 共 56–60 题 · 半场 3v3 / 4v4 场景</p>
     <p>题目标签：<span style="color:#7dd3fc">实测</span> = 可以拿球按说明量的硬数据 · <span style="color:#b8bec9">自评</span> = 按可观察的行为描述选最接近的一项 · <span style="color:#f9a8d4">画像</span> = 打法习惯，没有高低之分</p>
     <p><b>所有题目都按「和水平相近的球友打球时」的相对水平来答</b>——不用拿校队 / 职业标准衡量自己；实测题有空找球场按说明做一遍，没空就按平时表现估。</p>
   </header>
@@ -234,7 +234,7 @@ footer{color:#5f6674;font-size:12px;text-align:center;margin-top:28px}
     <div id="defQs"></div>
 
     <div class="sec-title" style="margin-top:28px"><span class="tag">通</span>通用能力</div>
-    <p class="hint">所有画像都要测的基本功，共 15 题</p>
+    <p class="hint" id="genHint">所有画像都要测的基本功，共 15 题</p>
     <div id="generalQs"></div>
 
     <div class="row-btn"><button id="gen">生成测评报告 →</button></div>
@@ -525,8 +525,8 @@ const OFF_ARCHETYPES = [
    pos:['大前锋','中锋','小前锋','内外摇摆'],
    keys:['post','pref-balanced','pnr-pass','drive-kick-org','hub','swing','role-secondary','role-bluecollar','clutch-team','clutch-screen','pnr-call','post-start','spot-top','spot-elbow','zone-mid','contact-absorb','tpl-draymond','nick-passer','pass-reset','post-position','screening','tempo-patient','tempo-adaptive','quick-pass']},
   {key:'iso-scorer', name:'单打手 / 技术流', emoji:'🕺',
-   player:'凯文·杜兰特 / 德罗赞 / 欧文',
-   desc:'有一手自己的得分绝活（中距离 / 持球两分 / 单打脚步），关键时刻自己解决。',
+   player:'凯文·杜兰特 / 詹姆斯·哈登 / 凯里·欧文',
+   desc:'有一手自己的得分绝活（后撤步、急停、背打……总有一招），关键时刻自己解决。',
    need:{'进攻':0.60,'意识':0.20,'身体素质':0.20},
    pos:['控球后卫','得分后卫','小前锋','锋卫摇摆'],
    keys:['shoot2-cs','shoot2-od','pref-onball','pref-onball-lean','iso','iso-mismatch','role-primary','role-sixth','clutch-iso','iso-start','spot-wing','zone-mid','zone-wing','zone-corner','shot-any','shot-hot-hand','drib-flashy','drib-rhythm','contact-bait','tpl-kd','shoot-again','ball-in-hand','post-position','tempo-iso']},
@@ -673,13 +673,13 @@ const CORE_OFF = {
     T('半场高强度体能','身体素质','打几局就喘','能玩但强度上不去','连续打 3–4 局就得歇','能扛大半场强度','半场连打几小时不喘')
   ],
   'iso-scorer': [
-    T('中距离急停跳投','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种角度、急停都稳'),
-    T('后撤步 / 背身后仰','进攻','不会','见过没练过','能做但不太准','能做且命中不错','后撤步、背身后仰都稳'),
-    T('单打脚步（三威胁 / 背打）','进攻','没有脚步','只有一招','会基本三威胁 / 背打','会按防守选转身 / 探步','脚步大师，怎么防都难受'),
+    T('单打跳投（急停 / 后撤步 / 节奏投篮）','进攻','完全不会','偶尔能进','空位能稳定命中','有干扰也能投进','各种节奏的单打跳投都稳'),
+    T('招牌单打动作','进攻','没有拿手动作','会一点但没练熟','有一招能用的','招牌动作稳定','有招牌动作还能接第二招'),
+    T('单打脚步 / 假动作（三威胁、探步、转身）','进攻','没有脚步','只有一招','会基本三威胁 / 探步','会按防守选脚步','脚步大师，怎么防都难受'),
     T('运球变向过人','进攻','只会直线运球，遇人就停','会 1–2 个变向但连不起来','能连续做体前变向 / 胯下','能根据防守脚步选动作','紧逼下仍能连续变招并过人'),
     T('错位单打','进攻','过不了人','偶尔能过','能打同水平防守','会针对错位打','错位必打，一打一个准'),
-    T('背身单打','进攻','不会','只会硬顶','会基本背打','会转身勾手','背打技术丰富，真假动作都有'),
-    T('突破急停','进攻','只会直冲','偶尔急停','能急停','能变向急停','急停炉火纯青'),
+    T('背身 / 低位单打','进攻','不会','只会硬顶','会基本背打','会转身 / 勾手','背打技术丰富，真假动作都有'),
+    T('突破后的终结（急停 / 抛投）','进攻','只会直冲','偶尔急停','能急停','能变向急停','急停、抛投都很稳'),
     T('无球时不粘球 / 拉开空间','意识','球不在手就走神','站着不动','会拉开空间','能跑位接球','无球时也是威胁'),
     T('造犯规能力','进攻','躲着对抗','不会利用犯规','偶尔能造到犯规','会主动找对抗','造犯规高手，常拿 2+1'),
     T('关键球心态','意识','不敢要球','紧张发挥失常','正常','敢投，大多能进','大心脏，关键先生'),
@@ -859,22 +859,17 @@ const GENERAL_BASE = [
   {t:'引体向上（次）', dim:'力量', tag:'meas', type:'slider', min:0, max:15, step:1, unit:'次'},
   T('原地起跳碰框（能摸到哪）','速度','摸不到篮网','能摸到篮网','能摸到篮板下沿','能摸到篮筐','能扣篮（持球过框）'),
   {t:'一分半两分球自投自抢（90 秒，填出手 / 命中数）', dim:'进攻', tag:'meas', type:'shoot'},
-  T('全场折返跑上篮 · 速度','速度','60 秒以上','50–60 秒','42–50 秒','35–42 秒','35 秒以内'),
-  {t:'全场折返跑上篮 · 稳定性', dim:'进攻', tag:'self', o:[['上篮经常不进 / 丢球',1],['偶有失误但基本能完成',3],['左右手都稳，几乎不失误',5]]},
+  {t:'全场折返跑上篮 · 速度（秒）', dim:'速度', tag:'meas', type:'slider', min:30, max:65, step:1, unit:'秒', invert:true},
+  {t:'全场折返跑上篮 · 稳定性（完成率 %）', dim:'进攻', tag:'meas', type:'slider', min:0, max:100, step:5, unit:'%'},
   T('篮球课实战水平','进攻','基本不上场，只是凑数','能上场但存在感很低','班级常规轮换','班级主力','统治班级比赛 / 院队苗子')
 ];
 /* 全场折返跑上篮两项降权 0.5：只是速度/上篮的侧面指标，不该在 15 道通用题里占满两份权重 */
 GENERAL_BASE[7].w = 0.5;   // 全场折返跑上篮 · 速度
 GENERAL_BASE[8].w = 0.5;   // 全场折返跑上篮 · 稳定性
 let GENERAL = GENERAL_BASE.slice();
+let OFF_LIST = [], DEF_LIST = [];   // 阶段二实际用的核心题（双重身份时 = 主画像 + 第二画像拆分，见 enterPhase2）
 
-/* ============ 野球人设 & 训练处方 ============ */
-const PERSONA_TOP = {
-  '进攻':'进攻万花筒', '防守':'防守大闸', '身体素质':'天赋怪兽'
-};
-const PERSONA_LOW = {
-  '进攻':'进攻端还得练', '防守':'防守提款机', '身体素质':'身体是革命的本钱'
-};
+/* ============ 训练处方 ============ */
 const PRESC = {
   '进攻':['每天 5 组 × 10 罚球并记录命中率，不到 8 中不许走','左右手上篮各 50 次（篮下左右各 5 点，每点 10 次）','长两分五个点各 10 投，先把中距离稳定到 6 成再拉远'],
   '防守':['滑步折返 3 组 × 30 秒，全程保持低重心、手别下压','一对一防守只许滑步不许下手，防到对手失误为止','每次投篮先找人卡位再抢板，养成「先卡位后起跳」的肌肉记忆'],
@@ -904,7 +899,7 @@ function dimPraise(n){
 /* 常打球局场景分数线：场景越强，同样分数含金量越高 → 分数线越低 */
 const SCENE_RULES = {
   '随便玩玩': { lines: [45, 75, 88, 95], note: '随便玩玩场景：强度低，分数线整体更高（45 / 75 / 88 / 95）' },
-  '班级比赛': { lines: [35, 65, 80, 90], note: '班级比赛场景：基准线（35 / 65 / 80 / 90）' },
+  '班级比赛': { lines: [35, 65, 75, 85], note: '班级比赛场景：基准线（35 / 65 / 75 / 85）' },
   '学院院队': { lines: [20, 45, 65, 78], note: '学院院队场景：强度高，分数线整体更低（20 / 45 / 65 / 78）' }
 };
 function levelOf(p, scene){
@@ -923,7 +918,7 @@ const DESC_LONG = {
   'primary-creator': '球权在手，挡拆、单打、分球一把抓：你是进攻的发动机，吸引防守后总能做出正确选择，让全队都跟着你的节奏走。',
   'slasher': '第一步快、终结狠：你靠速度和爆发力撕开防线，把防守阵型冲散，冲筐造杀伤还能顺手分球给空位队友。',
   'point-forward': '不靠得分也能掌控进攻：高位发牌、肘区策应、掩护手递手——你是球队的进攻中转站，让每个人的进攻都顺起来。',
-  'iso-scorer': '有一手自己的得分绝活：中距离急停、后撤步、背身单打——不管面前是谁，你都能靠脚步和技术找到出手机会。',
+  'iso-scorer': '不管是后撤步、急停跳投还是背身单打，你总有一两个让防守难受的节奏点——不靠战术也能把球打进，队友打不开局面时，把球交给你。',
   'stretch-big': '能拉到外线的大个子：挡拆外弹、定点长两分、空位三分，把对方中锋拽出禁区，为队友拉开整片突破空间。',
   'roll-big': '掩护扎实、顺下快、篮下效率高：挡拆顺下、空接吃饼、前场篮板二次进攻就是你的主战场，内线吃饼吃到饱。',
   'glue-guy': '数据不炸但球队离不开你：空切、掩护、传球、抢板样样都干，哪里缺人哪里顶——真正的团队粘合剂。',
@@ -1425,7 +1420,7 @@ function renderScoreCard(list, wrapId, prefix, codePrefix, idPrefix){
 
 /* ============ 进度 ============ */
 function updateProgress(){
-  const denom = phase === 1 ? PROFILES.length : (PROFILES.length + 12 + 8 + 15);
+  const denom = phase === 1 ? PROFILES.length : (PROFILES.length + OFF_LIST.length + DEF_LIST.length + GENERAL.length);
   const n = Object.keys(answers).length;
   document.getElementById('bar').style.width = (n / denom * 100) + '%';
   document.getElementById('progText').textContent = `${n} / ${denom}`;
@@ -1543,13 +1538,28 @@ async function enterPhase2(){
   const defDual = dualOf(defFits[0], defFits[1]);
   // 背景球星换成画像的代表球员：左进攻代表、右防守代表
   setBgPlayers(chosenOff.player.split('/')[0].trim(), chosenDef.player.split('/')[0].trim());
-  const offList = CORE_OFF[chosenOff.key];
-  const defList = CORE_DEF[chosenDef.key];
-  // 通用题 = 6 项体测 + 4 道篮球水平 + 5 道第二优势进攻画像的专属题（合计 15，总题数仍 60）
+  // 双重身份题量拆分：进攻 12 = 主画像 8 + 第二画像 4；防守 8 = 主画像 4 + 第二画像 4；
+  //   第二画像没放进核心的那 1 题仍留在通用题里（非双重身份维持原样：12 / 8 / 通用 5 道第二优势题）
   const offSecond = offFits[1];
+  const defSecond = defFits[1];
   const coreTitleSet = new Set(CORE_OFF[chosenOff.key].map(q => q.t));
-  const secondQs = CORE_OFF[offSecond.key].filter(q => !coreTitleSet.has(q.t)).slice(0, 5);
-  GENERAL = GENERAL_BASE.concat(secondQs);
+  const offSecondPool = CORE_OFF[offSecond.key].filter(q => !coreTitleSet.has(q.t));
+  let offRest;
+  if(offDual){
+    OFF_LIST = CORE_OFF[chosenOff.key].slice(0, 8).concat(offSecondPool.slice(0, 4));
+    offRest = offSecondPool.slice(4, 5);
+  } else {
+    OFF_LIST = CORE_OFF[chosenOff.key].slice();
+    offRest = offSecondPool.slice(0, 5);
+  }
+  if(defDual){
+    const defMainTitles = new Set(CORE_DEF[chosenDef.key].map(q => q.t));
+    const defSecondPool = CORE_DEF[defSecond.key].filter(q => !defMainTitles.has(q.t));
+    DEF_LIST = CORE_DEF[chosenDef.key].slice(0, 4).concat(defSecondPool.slice(0, 4));
+  } else {
+    DEF_LIST = CORE_DEF[chosenDef.key].slice();
+  }
+  GENERAL = GENERAL_BASE.concat(offRest);
 
   document.getElementById('phase2Intro').innerHTML =
     `进攻画像：<b>${chosenOff.emoji} ${chosenOff.name}</b>（风格契合度 ${chosenOff.fit}%）` +
@@ -1559,15 +1569,21 @@ async function enterPhase2(){
     (defDual ? ` · ⚔️ <b>双重身份：${defDual.emoji} ${defDual.name}</b>（${defDual.fit}%，差距仅 ${defFits[0].fit - defDual.fit} 分）`
              : ` · 副画像：${defFits[1].emoji} ${defFits[1].name}（${defFits[1].fit}%）`) +
     `<br>
-     下面先答进攻画像专属 12 题、防守画像专属 8 题，再加 15 道通用题（6 项体测 + 4 道篮球水平 + 5 道第二优势画像「${offSecond.name}」专属题）；全部按你和水平相近的球友打球时的表现来选。`;
+     下面先答进攻核心 ${OFF_LIST.length} 题${offDual ? `（主画像 8 + 双重身份「${offDual.name}」4）` : ''}、防守核心 ${DEF_LIST.length} 题${defDual ? `（主画像 4 + 双重身份「${defDual.name}」4）` : ''}，再加 ${GENERAL.length} 道通用题（6 项体测 + 4 道篮球水平 + ${offRest.length} 道第二优势画像「${offSecond.name}」专属题）；全部按你和水平相近的球友打球时的表现来选。`;
 
   document.getElementById('offCoreTitle').textContent = `进攻画像专属核心能力 · ${chosenOff.name}` + (offDual ? `（双重身份：${offDual.name}）` : '');
-  document.getElementById('offCoreHint').textContent = `按你的进攻画像定制，共 12 题`;
+  document.getElementById('offCoreHint').textContent = offDual
+    ? `主画像「${chosenOff.name}」8 题 + 双重身份「${offDual.name}」4 题`
+    : `按你的进攻画像定制，共 12 题`;
   document.getElementById('defCoreTitle').textContent = `防守画像专属核心能力 · ${chosenDef.name}` + (defDual ? `（双重身份：${defDual.name}）` : '');
-  document.getElementById('defCoreHint').textContent = `按你的防守画像定制，共 8 题`;
+  document.getElementById('defCoreHint').textContent = defDual
+    ? `主画像「${chosenDef.name}」4 题 + 双重身份「${defDual.name}」4 题`
+    : `按你的防守画像定制，共 8 题`;
+  const ghEl = document.getElementById('genHint');
+  if(ghEl) ghEl.textContent = `所有画像都要测的基本功，共 ${GENERAL.length} 题`;
 
-  renderScoreCard(offList, 'offQs', 'o', '进', 'ob');
-  renderScoreCard(defList, 'defQs', 'd', '防', 'db');
+  renderScoreCard(OFF_LIST, 'offQs', 'o', '进', 'ob');
+  renderScoreCard(DEF_LIST, 'defQs', 'd', '防', 'db');
   renderScoreCard(GENERAL, 'generalQs', 'g', '通', 'gb');
 
   document.getElementById('phase2').classList.remove('hidden');
@@ -1604,8 +1620,8 @@ function dimOf(q){
 const DIM_NAMES = ['进攻','防守','意识','速度','力量','体能'];
 
 function computeAll(){
-  const offList = CORE_OFF[chosenOff.key];
-  const defList = CORE_DEF[chosenDef.key];
+  const offList = OFF_LIST;
+  const defList = DEF_LIST;
   const offPct = ptsOf(offList, 'o');
   const defPct = ptsOf(defList, 'd');
   const genPct = ptsOf(GENERAL, 'g');
@@ -1656,8 +1672,8 @@ const BODY_RADAR_AXES = [
 ];
 function buildRadars(){
   const scored = [];
-  CORE_OFF[chosenOff.key].forEach((q,i)=> scored.push({ q, s: answers['o'+i].score }));
-  CORE_DEF[chosenDef.key].forEach((q,i)=> scored.push({ q, s: answers['d'+i].score }));
+  OFF_LIST.forEach((q,i)=> scored.push({ q, s: answers['o'+i].score }));
+  DEF_LIST.forEach((q,i)=> scored.push({ q, s: answers['d'+i].score }));
   GENERAL.forEach((q,i)=> scored.push({ q, s: answers['g'+i].score }));
   const dOf = x => dimOf(x.q);
   const offScope = scored.filter(x=> dOf(x) === '进攻' || dOf(x) === '意识');
@@ -1665,7 +1681,8 @@ function buildRadars(){
   const bodyScope = scored.filter(x=> ['身体素质','速度','力量','体能'].includes(dOf(x)));
   const fallbackOf = scope => scope.length ? scoreToPct(scope.reduce((a,x)=> a + x.s, 0) / scope.length) : 0;
   const make = (scope, axes)=> axes.map(([name, kws])=>{
-    const it = scope.filter(x=> kws.some(k=> x.q.t.includes(k)));
+    // 「全场折返跑上篮」是速度/体能测试，只进速度轴，不算终结技术（别让它把终结轴撑满）
+    const it = scope.filter(x=> kws.some(k=> x.q.t.includes(k)) && !(name === '终结' && x.q.t.includes('折返跑')));
     const wsum = it.reduce((a,x)=> a + (x.q.w || 1), 0);
     const avg = wsum ? it.reduce((a,x)=> a + (x.q.w || 1) * x.s, 0) / wsum : 0;
     return { name, short: name, pct: it.length ? scoreToPct(avg) : null };
@@ -1712,8 +1729,8 @@ async function generateReport(){
   if(remote) mergeRecords(remote);
   const exist = findRecord(nm);
   if(exist){ showExistingRecord(exist); return; }
-  const offList = CORE_OFF[chosenOff.key];
-  const defList = CORE_DEF[chosenDef.key];
+  const offList = OFF_LIST;
+  const defList = DEF_LIST;
   let firstMiss = null;
   offList.forEach((_, i)=>{
     const el = document.getElementById(`ob-${i}`);
@@ -1745,7 +1762,6 @@ async function generateReport(){
   const radars = buildRadars();
   const sortedDims = [...dims].sort((a,b)=> b.pct - a.pct);
   const top = sortedDims[0], low = sortedDims[sortedDims.length-1];
-  const persona = `${PERSONA_TOP[top.name]} · ${PERSONA_LOW[low.name]}`;
   const { hi, lo } = extremesOf(offList, defList);
 
   const offFits = archetypeFits(OFF_ARCHETYPES, 'off', dims6);
@@ -1817,7 +1833,6 @@ async function generateReport(){
       <div class="tier">${lvl.name}</div>
       <div class="tierdesc">${lvl.desc}</div>
     </div>
-    <div class="persona">🎭 野球人设：${persona}</div>
     ${commentBox}
     <div class="box" style="margin-bottom:12px">
       <div class="arch-head">进攻画像：${offMain.emoji} ${offMain.name}（契合度 ${offMain.fit}%）${offDual ? ' ⚔️ 双重身份' : ''}</div>
@@ -1892,7 +1907,7 @@ async function generateReport(){
   report.classList.add('show');
   drawRadars(radars);
 
-  reportText = buildText({ offList, defList, offPct, defPct, genPct, total, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims });
+  reportText = buildText({ offList, defList, offPct, defPct, genPct, total, info, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims });
   document.getElementById('copy').onclick = ()=> copyText(reportText);
   document.getElementById('redo').onclick = ()=> location.reload();
 
@@ -2012,7 +2027,7 @@ function drawRadar(dims, canvasId){
 
 /* ============ 文本报告 ============ */
 function buildText(o){
-  const { offList, defList, offPct, defPct, genPct, total, info, persona, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims } = o;
+  const { offList, defList, offPct, defPct, genPct, total, info, sortedDims, hi, lo, offFits, defFits, offMain, offSec, defMain, defSec, dims } = o;
   const L = [];
   L.push('【篮球水平测评 · D老师出品】');
   L.push('');
@@ -2020,7 +2035,6 @@ function buildText(o){
   L.push(`昵称 ${info.name || '—'} / 常打球局 ${info.scene || '—'} / 身高 ${info.height || '—'} cm / 体重 ${info.weight || '—'} kg / 臂展 ${info.arm || '—'} cm`);
   L.push('');
   L.push(`—— 综合得分 ${total.toFixed(1)} / 100 ——【${levelOf(total, info.scene).name}】（「${info.scene || '班级比赛'}」场景标准）——`);
-  L.push(`🎭 野球人设：${persona}`);
   L.push('');
   L.push('—— 综合点评 ——');
   L.push(scoreTalk(total));
